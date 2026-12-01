@@ -1,6 +1,6 @@
 import { SETTINGS } from "../content";
 import { usePrefs } from "../hooks/usePrefs";
-import { ContactPlaques } from "./ContactPlaques";
+import { ContactButtons } from "./ContactButtons";
 import { Reveal } from "./Reveal";
 import styles from "./Contact.module.css";
 
@@ -14,13 +14,9 @@ export function Contact() {
           <h2 className={styles.title}>{t.contact.title}</h2>
           <p className={styles.intro}>{t.contact.intro}</p>
           <p className={styles.address}>{SETTINGS.email}</p>
-          <ContactPlaques centered />
-          <div className="cta" style={{ justifyContent: "center" }}>
-            {SETTINGS.email && (
-              <a className="btn btn-primary" href={`mailto:${SETTINGS.email}`}>
-                {t.contact.write}
-              </a>
-            )}
+          <ContactButtons centered />
+          {(SETTINGS.cvEn || SETTINGS.cvFr) && (
+          <div className="cta" style={{ justifyContent: "center", marginTop: 12 }}>
             {SETTINGS.cvEn && (
               <a className="btn" href={SETTINGS.cvEn} target="_blank" rel="noopener noreferrer">
                 {t.contact.cvEn}
@@ -32,6 +28,7 @@ export function Contact() {
               </a>
             )}
           </div>
+          )}
         </Reveal>
       </div>
     </section>

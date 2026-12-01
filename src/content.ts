@@ -69,8 +69,8 @@ export interface Copy {
   table: { kicker: string; title: string; intro: string; hint: string; flipAll: string; unflipAll: string; hand: HandCard[] };
   skills: { kicker: string; title: string; tipHover: string; tipTouch: string; groups: SkillGroup[] };
   education: { kicker: string; title: string; cities: [string, string, string]; items: EducationItem[] };
-  contact: { kicker: string; title: string; intro: string; write: string; cvEn: string; cvFr: string };
-  plaques: { linkedin: string; email: string; copy: string; copied: string };
+  contact: { kicker: string; title: string; intro: string; cvEn: string; cvFr: string };
+  links: { linkedin: string; email: string };
   footer: string;
 }
 
@@ -230,11 +230,10 @@ export const COPY: Record<Lang, Copy> = {
       kicker: "CONTACT",
       title: "Pull up a chair",
       intro: "Open to internships, projects and conversations.",
-      write: "WRITE TO ME",
       cvEn: "CASH OUT · CV (EN)",
       cvFr: "CASH OUT · CV (FR)"
     },
-    plaques: { linkedin: "LINKEDIN", email: "EMAIL", copy: "COPY", copied: "COPIED ✓" },
+    links: { linkedin: "LINKEDIN", email: "EMAIL" },
     footer: "Nagoya · Paris · Bucharest"
   },
   fr: {
@@ -368,11 +367,10 @@ export const COPY: Record<Lang, Copy> = {
       kicker: "CONTACT",
       title: "Prenez place",
       intro: "Ouvert aux stages, aux projets et aux échanges.",
-      write: "M'ÉCRIRE",
       cvEn: "ENCAISSER · CV (EN)",
       cvFr: "ENCAISSER · CV (FR)"
     },
-    plaques: { linkedin: "LINKEDIN", email: "E-MAIL", copy: "COPIER", copied: "COPIÉ ✓" },
+    links: { linkedin: "LINKEDIN", email: "E-MAIL" },
     footer: "Nagoya · Paris · Bucarest"
   }
 };

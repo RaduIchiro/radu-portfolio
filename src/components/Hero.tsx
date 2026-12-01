@@ -3,7 +3,7 @@ import { SETTINGS } from "../content";
 import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
 import { Carousel3D } from "./Carousel3D";
-import { ContactPlaques } from "./ContactPlaques";
+import { ContactButtons } from "./ContactButtons";
 import { Monogram } from "./Monogram";
 import { Reveal } from "./Reveal";
 import { SunRays } from "./SunRays";
@@ -43,7 +43,7 @@ export function Hero() {
               {t.ctaContact}
             </a>
           </div>
-          <ContactPlaques />
+          <ContactButtons />
         </Reveal>
 
         <div className={styles.stage}>
