@@ -42,7 +42,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 300 18px/1.6 "Josefin Sans", system-ui, sans-serif;
+  font: 400 18px/1.6 "Josefin Sans", system-ui, sans-serif;
   overflow-x: clip;
   transition: background-color 0.4s, color 0.4s;
 }
@@ -65,6 +65,23 @@ h3 {
   outline-offset: 3px;
 }
 
+/* 7. very faint Art déco fan pattern behind everything (static fixed layer, no repaint on scroll) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--gold);
+  opacity: 0.045;
+  -webkit-mask: url("/deco-pattern.svg") 0 0 / 80px 80px repeat;
+  mask: url("/deco-pattern.svg") 0 0 / 80px 80px repeat;
+}
+
+:root[data-theme="light"] body::before {
+  opacity: 0.03;
+}
+
 main,
 footer {
   position: relative;
@@ -78,7 +95,18 @@ footer {
 }
 
 .band {
-  padding: clamp(60px, 8vw, 104px) 0;
+  position: relative;
+  padding: clamp(48px, 6vw, 84px) 0;
+}
+
+/* 7. a faint gold halo behind each section */
+.band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(60% 50% at 50% 40%, color-mix(in srgb, var(--gold) 7%, transparent), transparent 70%);
 }
 
 .eyebrow {

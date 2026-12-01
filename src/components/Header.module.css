@@ -22,8 +22,9 @@
 
 .nav {
   display: flex;
-  gap: 24px;
+  gap: 26px;
   margin-left: auto;
+  margin-right: 8px;
 }
 
 .nav a {
@@ -43,9 +44,44 @@
   gap: 6px;
 }
 
+/* language and theme share one quiet control */
+.group {
+  display: flex;
+  border: 1px solid var(--line);
+}
+
+.seg {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 34px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 400 13px "Josefin Sans", sans-serif;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.seg + .seg {
+  border-left: 1px solid var(--line);
+}
+
+.seg:hover,
+.seg:focus-visible {
+  color: var(--gold);
+}
+
+.seg svg {
+  width: 16px;
+  height: 16px;
+}
+
 .small {
-  min-height: 40px;
-  min-width: 44px;
+  min-height: 36px;
+  min-width: 40px;
   padding: 0 10px;
   border: 1px solid var(--line);
   background: transparent;
@@ -62,6 +98,17 @@
 
 .menu {
   display: none;
+}
+
+.social a {
+  width: 34px;
+  height: 34px;
+  border-color: var(--line);
+}
+
+.social a svg {
+  width: 15px;
+  height: 15px;
 }
 
 @media (max-width: 820px) {

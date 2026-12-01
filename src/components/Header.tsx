@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { usePrefs } from "../hooks/usePrefs";
+import { MoonIcon, SunIcon } from "./Icons";
 import { SocialLinks } from "./SocialLinks";
 import styles from "./Header.module.css";
 import { cx } from "../lib/css";
@@ -30,12 +31,20 @@ export function Header() {
         </nav>
         <SocialLinks className={styles.social} />
         <div className={styles.tools}>
-          <button className={styles.small} type="button" onClick={toggleLang}>
-            {t.langButton}
-          </button>
-          <button className={styles.small} type="button" onClick={toggleTheme}>
-            {theme === "dark" ? t.themeToLight : t.themeToDark}
-          </button>
+          <div className={styles.group}>
+            <button className={styles.seg} type="button" onClick={toggleLang} aria-label={t.langButton === "FR" ? "Français" : "English"}>
+              {t.langButton}
+            </button>
+            <button
+              className={styles.seg}
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? t.themeToLight : t.themeToDark}
+              title={theme === "dark" ? t.themeToLight : t.themeToDark}
+            >
+              {theme === "dark" ? <SunIcon /> : <MoonIcon />}
+            </button>
+          </div>
           <button
             className={cx(styles.small, styles.menu)}
             type="button"

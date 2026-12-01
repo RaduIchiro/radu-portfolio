@@ -14,7 +14,7 @@ export function Education() {
   return (
     <section className="band" id="education">
       <div className="wrap">
-        <SectionHeading kicker={t.education.kicker} title={t.education.title} />
+        <SectionHeading kicker={t.education.kicker} title={t.education.title} align="left" />
         <div className={styles.layout}>
           <Reveal>
             <Globe onCity={setCity} />

@@ -1,5 +1,6 @@
 import { About } from "./components/About";
 import { ChipPiles } from "./components/ChipPiles";
+import { DecoDivider } from "./components/DecoDivider";
 import { Contact } from "./components/Contact";
 import { Education } from "./components/Education";
 import { Footer } from "./components/Footer";
@@ -17,9 +18,13 @@ export function App() {
       <main id="top">
         <Hero />
         <About />
+        <DecoDivider />
         <Hand />
+        <DecoDivider />
         <ChipPiles />
+        <DecoDivider />
         <Education />
+        <DecoDivider />
         <Contact />
       </main>
       <Footer />

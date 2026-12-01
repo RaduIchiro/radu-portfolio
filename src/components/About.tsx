@@ -8,7 +8,7 @@ export function About() {
   return (
     <section className="band" id="about">
       <div className="wrap">
-        <SectionHeading kicker={t.about.kicker} title={t.about.title} />
+        <SectionHeading kicker={t.about.kicker} title={t.about.title} align="left" />
         <div className={styles.grid}>
           <Reveal as="p" className={styles.big}>
             {t.about.short}
