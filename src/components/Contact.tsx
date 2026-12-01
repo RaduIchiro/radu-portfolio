@@ -1,6 +1,7 @@
 import { SETTINGS } from "../content";
 import { usePrefs } from "../hooks/usePrefs";
 import { ContactButtons } from "./ContactButtons";
+import { DecoDivider } from "./DecoDivider";
 import { Reveal } from "./Reveal";
 import styles from "./Contact.module.css";
 
@@ -8,6 +9,7 @@ export function Contact() {
   const { t } = usePrefs();
   return (
     <section className="band" id="contact">
+      <DecoDivider />
       <div className="wrap">
         <Reveal className={styles.frame}>
           <div className="eyebrow">{t.contact.kicker}</div>

@@ -3,6 +3,7 @@ import type { CityIndex } from "../content";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx } from "../lib/css";
 import { Globe } from "./Globe";
+import { DecoDivider } from "./DecoDivider";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 import styles from "./Education.module.css";
@@ -13,6 +14,7 @@ export function Education() {
 
   return (
     <section className="band" id="education">
+      <DecoDivider />
       <div className="wrap">
         <SectionHeading kicker={t.education.kicker} title={t.education.title} align="left" />
         <div className={styles.layout}>

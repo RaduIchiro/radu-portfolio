@@ -3,6 +3,7 @@ import type { SkillGroup } from "../content";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx, type CSSVars } from "../lib/css";
+import { DecoDivider } from "./DecoDivider";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 import styles from "./ChipPiles.module.css";
@@ -81,6 +82,7 @@ export function ChipPiles() {
 
   return (
     <section className="band" id="skills">
+      <DecoDivider />
       <div className="wrap">
         <SectionHeading kicker={t.skills.kicker} title={t.skills.title} />
         <div className={styles.grid}>

@@ -1,4 +1,5 @@
 import { usePrefs } from "../hooks/usePrefs";
+import { DecoDivider } from "./DecoDivider";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 import styles from "./About.module.css";
@@ -7,6 +8,7 @@ export function About() {
   const { t } = usePrefs();
   return (
     <section className="band" id="about">
+      <DecoDivider />
       <div className="wrap">
         <SectionHeading kicker={t.about.kicker} title={t.about.title} align="left" />
         <div className={styles.grid}>

@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
 import { PlayingCard } from "./PlayingCard";
+import { DecoDivider } from "./DecoDivider";
 import { SectionHeading } from "./SectionHeading";
 import styles from "./Hand.module.css";
 import { cx } from "../lib/css";
@@ -16,7 +17,8 @@ const FAN = [
 export function Hand() {
   const { t } = usePrefs();
   const ref = useRef<HTMLDivElement>(null);
-  const dealt = useInView(ref, { threshold: 0.15, once: true });
+  /* the cards are dealt again each time the section arrives */
+  const dealt = useInView(ref, { threshold: 0.25 });
   const [flipped, setFlipped] = useState<boolean[]>(() => t.table.hand.map(() => false));
   const allUp = flipped.every(Boolean);
 
@@ -28,6 +30,7 @@ export function Hand() {
 
   return (
     <section className="band" id="table">
+      <DecoDivider />
       <div className="wrap">
         <SectionHeading kicker={t.table.kicker} title={t.table.title} intro={t.table.intro} />
         <div ref={ref} className={cx(styles.hand, dealt && styles.dealt)}>
