@@ -1,114 +1,135 @@
 import { useEffect } from "react";
-import Lenis from "lenis";
-import "lenis/dist/lenis.css";
+import { useMediaQuery, useReducedMotion } from "./useMediaQuery";
 
-/* Ease-out: the page answers the gesture at once and lands softly. Ease-in-out curves start slowly,
-   which reads as lag ("heavy"); ease-out keeps the momentum the user just gave. */
-const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
-
-/** Length of the settle onto a section, in seconds. */
-const SNAP_DURATION = 0.85;
-/** Pause after the last wheel event before settling (short, so it never feels delayed). */
-const SNAP_DEBOUNCE_MS = 140;
 /**
- * Movement a gesture needs before it counts as "go to the next section": 15 % of the screen
- * height, at least 120 px. Anything smaller is a nudge and the page glides back into place.
+ * Stiffness of the move (1/s). The move is a critically damped spring started from rest: it
+ * accelerates gently, covers most of the distance in about 0.4 s, and lands exactly on the
+ * section without overshoot.
  */
-const intentPx = () => Math.max(120, window.innerHeight * 0.15);
+const SPRING = 10;
+/** Wheel distance (px) a gesture needs before it moves to the next section (a light brush is ignored). */
+const THRESHOLD = 80;
+/** A pause this long between wheel events marks a new gesture. */
+const QUIET_MS = 200;
 
 const headerHeight = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 64;
 
-/** Every position the page can rest on: each section's top, the bottom of tall sections, and the very end. */
+/** Every position the page can rest on: each section's top, the bottom of sections taller than the screen, and the very end. */
 function restPositions(): number[] {
   const header = headerHeight();
   const view = window.innerHeight;
-  const max = document.documentElement.scrollHeight - view;
-  const out = new Set<number>([0, Math.max(0, Math.round(max))]);
+  const max = Math.max(0, document.documentElement.scrollHeight - view);
+  const out = new Set<number>([0, Math.round(max)]);
   document.querySelectorAll<HTMLElement>("main > section").forEach((s) => {
     const top = Math.max(0, Math.round(s.offsetTop - header));
     out.add(Math.min(top, max));
     const bottom = Math.round(s.offsetTop + s.offsetHeight - view);
-    /* a section much taller than the screen also gets a stop at its bottom */
     if (bottom > top + 60) out.add(Math.min(bottom, max));
   });
   return [...out].sort((a, b) => a - b);
 }
 
 /**
- * Smooth scrolling with Lenis (interpolated wheel and trackpad, so the page follows the hand
- * immediately). When a gesture ends, the page settles on exactly one section further in the
- * gesture's direction, measured from where the gesture started, so a strong swipe never skips a
- * section. Touch keeps native scrolling. Respects "reduce motion". Keyboard and in-page links
- * use the same settle.
+ * On computers (mouse or trackpad), the page only ever moves from one section to the next: the
+ * wheel never scrolls freely, one gesture moves exactly one section, and the page stops exactly on
+ * it. Trackpad inertia is absorbed, but a fresh swipe during that inertia is still recognised.
+ * Keyboard and in-page links move the same way. Touch screens keep normal scrolling; links still
+ * glide there. With "reduce motion", moves are instant.
  */
 export function useSmoothScroll(): void {
+  const sectionMode = useMediaQuery("(pointer: fine) and (min-height: 560px)");
+  const reduced = useReducedMotion();
+
   useEffect(() => {
-    const lenis = new Lenis({
-      autoRaf: true,
-      lerp: 0.12,
-      smoothWheel: true,
-      syncTouch: false,
-      respectReducedMotion: true,
-      /* the header offset comes from CSS scroll-padding-top */
-      anchors: { duration: 1, easing: easeOutQuart }
-    });
+    let raf = 0;
+    let moving = false;
+    /* after a move: swallow the rest of the gesture (and its inertia) until a pause or a new swipe */
+    let draining = false;
+    let lastWheel = 0;
+    let lastAbs = 0;
+    let acc = 0;
 
-    let stops = restPositions();
-    const nearestStop = (y: number) => stops.reduce((best, v) => (Math.abs(v - y) < Math.abs(best - y) ? v : best), stops[0] ?? 0);
-
-    const settle = (target: number) => lenis.scrollTo(target, { duration: SNAP_DURATION, easing: easeOutQuart, lock: true });
-
-    /* where the current gesture started, and the settle timer */
-    let gestureStart: number | null = null;
-    let settleTimer = 0;
-    let settling = false;
-
-    const onVirtualScroll = ({ event }: { event: Event }) => {
-      if (event.type !== "wheel" || settling) return;
-      if (gestureStart === null) gestureStart = nearestStop(lenis.scroll);
-      window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(() => {
-        const start = gestureStart ?? nearestStop(lenis.scroll);
-        gestureStart = null;
-        const moved = lenis.targetScroll - start;
-        const intent = intentPx();
-        let target = start;
-        if (moved > intent) target = stops.find((v) => v > start + 4) ?? start;
-        else if (moved < -intent) target = [...stops].reverse().find((v) => v < start - 4) ?? start;
-        if (Math.abs(target - lenis.targetScroll) < 1) return;
-        settling = true;
-        lenis.scrollTo(target, {
-          duration: SNAP_DURATION,
-          easing: easeOutQuart,
-          lock: true,
-          onComplete: () => {
-            settling = false;
-          }
-        });
-        /* safety: never stay locked if the settle is interrupted */
-        window.setTimeout(() => {
-          settling = false;
-        }, SNAP_DURATION * 1000 + 100);
-      }, SNAP_DEBOUNCE_MS);
-    };
-    lenis.on("virtual-scroll", onVirtualScroll);
-
-    const refreshSnaps = () => {
-      stops = restPositions();
+    const stopMove = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      moving = false;
     };
 
-    let resizeTimer = 0;
-    const onResize = () => {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(() => {
-        lenis.resize();
-        refreshSnaps();
-      }, 150);
+    const moveTo = (rawTarget: number) => {
+      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const target = Math.max(0, Math.min(max, Math.round(rawTarget)));
+      stopMove();
+      const x0 = window.scrollY;
+      const d0 = x0 - target;
+      if (Math.abs(d0) < 1) return;
+      if (reduced) {
+        window.scrollTo(0, target);
+        return;
+      }
+      const t0 = performance.now();
+      moving = true;
+      const step = (now: number) => {
+        const t = (now - t0) / 1000;
+        const x = target + d0 * (1 + SPRING * t) * Math.exp(-SPRING * t);
+        const remaining = Math.abs(x - target);
+        /* the last couple of pixels are imperceptible: land exactly and stop */
+        if (remaining < 2.5) {
+          window.scrollTo(0, target);
+          raf = 0;
+          moving = false;
+          return;
+        }
+        /* near the end the page already accepts the next gesture, so it never feels stuck */
+        moving = remaining > 40;
+        window.scrollTo(0, x);
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
     };
-    const ro = new ResizeObserver(onResize);
-    ro.observe(document.body);
 
-    /* keyboard: one section per key press, same settle as the wheel */
+    const nearestIndex = (stops: number[]) => {
+      const y = window.scrollY;
+      let best = 0;
+      stops.forEach((v, i) => {
+        if (Math.abs(v - y) < Math.abs((stops[best] ?? 0) - y)) best = i;
+      });
+      return best;
+    };
+
+    /** Move one stop up or down from the stop the page is on. */
+    const step = (dir: 1 | -1) => {
+      const stops = restPositions();
+      const i = nearestIndex(stops);
+      const target = stops[Math.max(0, Math.min(stops.length - 1, i + dir))];
+      if (target !== undefined) moveTo(target);
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (!sectionMode || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      const now = performance.now();
+      const abs = Math.abs(e.deltaY);
+      const pause = now - lastWheel > QUIET_MS;
+      /* inertia only ever decays; a clear rise in speed means the user swiped again */
+      const freshSwipe = abs > 6 && abs > lastAbs * 1.6;
+      lastWheel = now;
+      lastAbs = abs;
+
+      if (moving) return;
+      if (draining) {
+        if (!pause && !freshSwipe) return;
+        draining = false;
+        acc = 0;
+      }
+      if (pause) acc = 0;
+      acc += e.deltaY;
+      if (Math.abs(acc) < THRESHOLD) return;
+      const dir = acc > 0 ? 1 : -1;
+      acc = 0;
+      draining = true;
+      step(dir);
+    };
+
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
       const el = e.target as HTMLElement | null;
@@ -116,24 +137,40 @@ export function useSmoothScroll(): void {
       if (e.key === " " && el?.closest("button, a, [role=button]")) return;
       const down = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey);
       const up = e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey);
-      let target: number | undefined;
-      if (down) target = stops.find((v) => v > lenis.targetScroll + 4);
-      else if (up) target = [...stops].reverse().find((v) => v < lenis.targetScroll - 4);
-      else if (e.key === "Home") target = 0;
-      else if (e.key === "End") target = stops[stops.length - 1];
-      else return;
-      e.preventDefault();
-      if (target !== undefined) settle(target);
+      if (down || up) {
+        e.preventDefault();
+        if (!moving) step(down ? 1 : -1);
+      } else if (e.key === "Home" || e.key === "End") {
+        e.preventDefault();
+        const stops = restPositions();
+        moveTo(e.key === "Home" ? 0 : stops[stops.length - 1] ?? 0);
+      }
     };
-    window.addEventListener("keydown", onKey);
 
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.clearTimeout(resizeTimer);
-      window.clearTimeout(settleTimer);
-      ro.disconnect();
-      lenis.off("virtual-scroll", onVirtualScroll);
-      lenis.destroy();
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const link = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
+      const id = link?.getAttribute("href")?.slice(1);
+      const section = id ? document.getElementById(id) : null;
+      if (!link || !section) return;
+      e.preventDefault();
+      moveTo(id === "top" ? 0 : section.offsetTop - headerHeight());
+      history.replaceState(null, "", `#${id}`);
     };
-  }, []);
+
+    /* a touch takes over immediately */
+    const onTouch = () => moving && stopMove();
+
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("click", onClick);
+    window.addEventListener("touchstart", onTouch, { passive: true });
+    return () => {
+      stopMove();
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("touchstart", onTouch);
+    };
+  }, [sectionMode, reduced]);
 }
