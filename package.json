@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Personal portfolio of Radu Ichiro Serban Nakamura — speakeasy Art déco single-page site.",
+  "homepage": "https://radu-portfolio-dusky.vercel.app",
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
