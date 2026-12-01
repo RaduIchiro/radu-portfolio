@@ -1,9 +1,45 @@
 import { useEffect } from "react";
 import { useMediaQuery, useReducedMotion } from "./useMediaQuery";
 
-const THRESHOLD = 30;
-const LOCK_MS = 900;
+const THRESHOLD = 40;
+/** Length of one section-to-section glide. */
+const DURATION_MS = 1150;
+const LOCK_MS = DURATION_MS + 150;
 const QUIET_MS = 180;
+
+/* gentle start, gentle landing */
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+/**
+ * Glides the page to `top` with an eased curve. Native smooth scrolling is too abrupt, and CSS
+ * snapping would fight a frame-by-frame scroll, so snapping is paused for the glide.
+ */
+function glideTo(top: number, onDone: () => void): () => void {
+  const root = document.documentElement;
+  const start = window.scrollY;
+  const distance = top - start;
+  const t0 = performance.now();
+  let raf = 0;
+  root.style.scrollSnapType = "none";
+  root.style.scrollBehavior = "auto";
+
+  const finish = () => {
+    root.style.scrollSnapType = "";
+    root.style.scrollBehavior = "";
+    onDone();
+  };
+  const step = (now: number) => {
+    const t = Math.min(1, (now - t0) / DURATION_MS);
+    window.scrollTo(0, start + distance * easeInOutCubic(t));
+    if (t < 1) raf = requestAnimationFrame(step);
+    else finish();
+  };
+  raf = requestAnimationFrame(step);
+  return () => {
+    cancelAnimationFrame(raf);
+    finish();
+  };
+}
 
 /**
  * On large screens with a mouse or trackpad, one wheel or swipe gesture moves exactly one section.
@@ -23,6 +59,7 @@ export function useSectionScroll(): void {
     let acc = 0;
     /* true from a jump until the gesture's trackpad inertia has died out */
     let draining = false;
+    let cancelGlide: (() => void) | null = null;
 
     const headerHeight = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 64;
     const sections = () => Array.from(document.querySelectorAll<HTMLElement>("main > section"));
@@ -84,10 +121,15 @@ export function useSectionScroll(): void {
       acc = 0;
       draining = true;
       lockedUntil = now + LOCK_MS;
-      window.scrollTo({ top: target.offsetTop - header, behavior: "smooth" });
+      cancelGlide = glideTo(target.offsetTop - header, () => {
+        cancelGlide = null;
+      });
     };
 
     window.addEventListener("wheel", onWheel, { passive: false });
-    return () => window.removeEventListener("wheel", onWheel);
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      cancelGlide?.();
+    };
   }, [enabled]);
 }
