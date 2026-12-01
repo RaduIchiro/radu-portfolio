@@ -3,10 +3,10 @@ import { useMediaQuery, useReducedMotion } from "./useMediaQuery";
 
 /**
  * Stiffness of the move (1/s). The move is a critically damped spring started from rest: it
- * accelerates gently, covers most of the distance in about 0.4 s, and lands exactly on the
+ * accelerates gently, covers most of the distance in about 0.45 s, and lands exactly on the
  * section without overshoot.
  */
-const SPRING = 10;
+const SPRING = 8.5;
 /** Wheel distance (px) a gesture needs before it moves to the next section (a light brush is ignored). */
 const THRESHOLD = 80;
 /** A pause this long between wheel events marks a new gesture. */
