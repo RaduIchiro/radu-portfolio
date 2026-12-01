@@ -10,8 +10,11 @@ const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
 const SNAP_DURATION = 0.85;
 /** Pause after the last wheel event before settling (short, so it never feels delayed). */
 const SNAP_DEBOUNCE_MS = 140;
-/** Movement (px) a gesture needs to count as "go to the next section" rather than a nudge. */
-const INTENT_PX = 24;
+/**
+ * Movement a gesture needs before it counts as "go to the next section": 15 % of the screen
+ * height, at least 120 px. Anything smaller is a nudge and the page glides back into place.
+ */
+const intentPx = () => Math.max(120, window.innerHeight * 0.15);
 
 const headerHeight = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 64;
 
@@ -68,10 +71,10 @@ export function useSmoothScroll(): void {
         const start = gestureStart ?? nearestStop(lenis.scroll);
         gestureStart = null;
         const moved = lenis.targetScroll - start;
-        let target = nearestStop(lenis.targetScroll);
-        if (moved > INTENT_PX) target = stops.find((v) => v > start + 4) ?? start;
-        else if (moved < -INTENT_PX) target = [...stops].reverse().find((v) => v < start - 4) ?? start;
-        else target = start;
+        const intent = intentPx();
+        let target = start;
+        if (moved > intent) target = stops.find((v) => v > start + 4) ?? start;
+        else if (moved < -intent) target = [...stops].reverse().find((v) => v < start - 4) ?? start;
         if (Math.abs(target - lenis.targetScroll) < 1) return;
         settling = true;
         lenis.scrollTo(target, {
