@@ -26,18 +26,34 @@ const BUCKETS = 6;
 const POINTS: Vec3[] = CITIES.map(([lat, lon]) => vec(lat, lon));
 const point = (i: number): Vec3 => POINTS[i] ?? [0, 0, 1];
 
-/* graticule polylines and raised flight arcs, computed once */
-const GRATICULE: Vec3[][] = [];
-for (let lon = -180; lon < 180; lon += 20) {
+/* engraved lines of the armillary sphere, as unit-sphere polylines, computed once */
+const OBLIQUITY = rad(23.4);
+const circleAtLat = (lat: number, step = 5): Vec3[] => {
+  const out: Vec3[] = [];
+  for (let lon = -180; lon <= 180; lon += step) out.push(vec(lat, lon));
+  return out;
+};
+const MERIDIANS: Vec3[][] = [];
+for (let lon = -180; lon < 180; lon += 30) {
   const line: Vec3[] = [];
   for (let lat = -90; lat <= 90; lat += 6) line.push(vec(lat, lon));
-  GRATICULE.push(line);
+  MERIDIANS.push(line);
 }
-for (let lat = -60; lat <= 60; lat += 20) {
-  const line: Vec3[] = [];
-  for (let lon = -180; lon <= 180; lon += 6) line.push(vec(lat, lon));
-  GRATICULE.push(line);
+const EQUATOR = circleAtLat(0);
+const MINOR_CIRCLES = [circleAtLat(23.4), circleAtLat(-23.4), circleAtLat(66.6, 8), circleAtLat(-66.6, 8)];
+/* ecliptic band: the equator tilted by the Earth's obliquity, drawn as two close rings with ticks */
+const eclipticPoint = (t: number, r: number): Vec3 => [Math.sin(t) * r, -Math.cos(t) * Math.sin(OBLIQUITY) * r, Math.cos(t) * Math.cos(OBLIQUITY) * r];
+const ECLIPTIC_OUTER: Vec3[] = [];
+const ECLIPTIC_INNER: Vec3[] = [];
+const ECLIPTIC_TICKS: [Vec3, Vec3][] = [];
+for (let i = 0; i <= 72; i++) {
+  const t = (i / 72) * Math.PI * 2;
+  ECLIPTIC_OUTER.push(eclipticPoint(t, 1.06));
+  ECLIPTIC_INNER.push(eclipticPoint(t, 1.0));
+  if (i % 2 === 0 && i < 72) ECLIPTIC_TICKS.push([eclipticPoint(t, 1.0), eclipticPoint(t, i % 6 === 0 ? 1.06 : 1.03)]);
 }
+
+/* raised flight arcs */
 const ARCS: Vec3[][] = [0, 1].map((leg) =>
   Array.from({ length: 61 }, (_, i) => {
     const t = i / 60;
@@ -77,7 +93,7 @@ export function createGlobe(onCity: (city: CityIndex | null) => void) {
   let elapsed = 0;
   let rot = -0.35;
   let lastCity: CityIndex | null | undefined;
-  const buckets: number[][] = Array.from({ length: BUCKETS }, () => []);
+  const lineBatches = new Map<number, number[]>();
   const a: Vec3 = [0, 0, 0];
 
   return function draw(ctx: CanvasRenderingContext2D, dt: number, w: number, h: number, colors: GlobeColors, labels: readonly string[], animate: boolean): void {
@@ -93,9 +109,10 @@ export function createGlobe(onCity: (city: CityIndex | null) => void) {
     const cR = Math.cos(rot);
     const sR = Math.sin(rot);
 
-    const R = Math.min(w, h) * 0.4;
+    /* sphere sits a little high to leave room for its stand */
+    const R = Math.min(w, h) * 0.3;
     const cx = w / 2;
-    const cy = h / 2;
+    const cy = h * 0.43;
     const project = (v: Vec3, out: Vec3): Vec3 => {
       const x = v[0] * cR + v[2] * sR;
       const z0 = -v[0] * sR + v[2] * cR;
@@ -104,27 +121,108 @@ export function createGlobe(onCity: (city: CityIndex | null) => void) {
       out[2] = v[1] * SIN_T + z0 * COS_T;
       return out;
     };
+    const gold = colors.gold;
 
     ctx.clearRect(0, 0, w, h);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = gold;
+    ctx.fillStyle = gold;
 
-    /* body */
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = "rgba(201,162,74,.07)";
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = colors.gold;
-    ctx.lineWidth = 1.2;
+    /* ----- stand (fixed): cradle, stem and stepped Art déco base ----- */
+    const ringR = R * 1.2;
     ctx.globalAlpha = 0.9;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + ringR);
+    ctx.lineTo(cx, cy + ringR + R * 0.32);
+    ctx.stroke();
+    const baseY = cy + ringR + R * 0.32;
+    const steps = [0.22, 0.38, 0.56];
+    steps.forEach((s, i) => {
+      const y = baseY + i * R * 0.08;
+      ctx.beginPath();
+      ctx.moveTo(cx - R * s, y);
+      ctx.lineTo(cx + R * s, y);
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 0.5;
+    ctx.lineWidth = 1;
+    for (let i = 1; i <= 3; i++) {
+      ctx.beginPath();
+      ctx.arc(cx, baseY, R * 0.06 * i + R * 0.04, Math.PI, 0);
+      ctx.stroke();
+    }
+
+    /* ----- horizon ring (fixed), back half: drawn before the sphere ----- */
+    const hrx = ringR;
+    const hry = ringR * SIN_T * 0.9;
+    const band = R * 0.06;
+    const horizon = (from: number, to: number, alpha: number) => {
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, hrx, hry, 0, from, to);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, hrx - band, hry - band * SIN_T, 0, from, to);
+      ctx.stroke();
+    };
+    horizon(Math.PI, Math.PI * 2, 0.35);
+
+    /* ----- meridian ring (fixed, upright): double ring with degree ticks ----- */
+    ctx.globalAlpha = 0.85;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.arc(cx, cy, ringR - band, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 0.6;
+    ctx.beginPath();
+    for (let i = 0; i < 72; i++) {
+      const t = (i / 72) * Math.PI * 2;
+      const inner = ringR - (i % 6 === 0 ? band : band * 0.5);
+      ctx.moveTo(cx + Math.cos(t) * inner, cy + Math.sin(t) * inner);
+      ctx.lineTo(cx + Math.cos(t) * ringR, cy + Math.sin(t) * ringR);
+    }
     ctx.stroke();
 
-    /* graticule, batched by depth into a few strokes */
-    for (const b of buckets) b.length = 0;
+    /* ----- polar axis (fixed): rod with knobs ----- */
+    const north = project([0, 1.32, 0], [0, 0, 0]);
+    const south = project([0, -1.32, 0], [0, 0, 0]);
+    ctx.globalAlpha = 0.8;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(north[0], north[1]);
+    ctx.lineTo(south[0], south[1]);
+    ctx.stroke();
+    [north, south].forEach(([x, y]) => {
+      ctx.beginPath();
+      ctx.arc(x, y, 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    /* ----- small brass earth at the centre ----- */
+    const earthR = R * 0.16;
+    const eg = ctx.createRadialGradient(cx - earthR * 0.35, cy - earthR * 0.4, earthR * 0.1, cx, cy, earthR);
+    eg.addColorStop(0, "#F3DC9A");
+    eg.addColorStop(1, gold);
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = eg;
+    ctx.beginPath();
+    ctx.arc(cx, cy, earthR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = gold;
+
+    /* ----- rotating engraved rings, batched by depth into a few strokes ----- */
+    lineBatches.clear();
     const p0: Vec3 = [0, 0, 0];
     const p1: Vec3 = [0, 0, 0];
-    for (const line of GRATICULE) {
+    const addLine = (line: Vec3[], weight: number) => {
       const first = line[0];
-      if (!first) continue;
+      if (!first) return;
       project(first, p0);
       for (let i = 1; i < line.length; i++) {
         const v = line[i];
@@ -132,16 +230,29 @@ export function createGlobe(onCity: (city: CityIndex | null) => void) {
         project(v, p1);
         const z = (p0[2] + p1[2]) / 2;
         const bi = z <= 0 ? 0 : Math.min(BUCKETS - 1, 1 + Math.floor(z * (BUCKETS - 1)));
-        buckets[bi]?.push(p0[0], p0[1], p1[0], p1[1]);
+        const key = bi * 100 + Math.round(weight * 10);
+        let batch = lineBatches.get(key);
+        if (!batch) {
+          batch = [];
+          lineBatches.set(key, batch);
+        }
+        batch.push(p0[0], p0[1], p1[0], p1[1]);
         p0[0] = p1[0];
         p0[1] = p1[1];
         p0[2] = p1[2];
       }
-    }
-    ctx.lineWidth = 0.8;
-    buckets.forEach((b, i) => {
-      if (!b.length) return;
-      ctx.globalAlpha = i === 0 ? 0.06 : 0.1 + 0.38 * (i / (BUCKETS - 1));
+    };
+    MERIDIANS.forEach((m) => addLine(m, 0.5));
+    MINOR_CIRCLES.forEach((c) => addLine(c, 0.6));
+    addLine(EQUATOR, 1.4);
+    addLine(ECLIPTIC_OUTER, 1.4);
+    addLine(ECLIPTIC_INNER, 1.1);
+    ECLIPTIC_TICKS.forEach(([a1, a2]) => addLine([a1, a2], 0.8));
+    /* one stroke per (depth, line weight) pair */
+    lineBatches.forEach((b, key) => {
+      const bi = Math.floor(key / 100);
+      ctx.globalAlpha = bi === 0 ? 0.12 : 0.25 + 0.6 * (bi / (BUCKETS - 1));
+      ctx.lineWidth = (key % 100) / 10;
       ctx.beginPath();
       for (let j = 0; j < b.length; j += 4) {
         ctx.moveTo(b[j] ?? 0, b[j + 1] ?? 0);
@@ -149,6 +260,9 @@ export function createGlobe(onCity: (city: CityIndex | null) => void) {
       }
       ctx.stroke();
     });
+
+    /* ----- horizon ring, front half: over the sphere ----- */
+    horizon(0, Math.PI, 0.85);
 
     /* flight arcs: dashed full route, solid part already flown */
     ARCS.forEach((arc, leg) => {
