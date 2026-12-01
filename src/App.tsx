@@ -8,10 +8,10 @@ import { Hand } from "./components/Hand";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { PrefsProvider } from "./hooks/usePrefs";
-import { useSectionScroll } from "./hooks/useSectionScroll";
+import { useSmoothScroll } from "./hooks/useSmoothScroll";
 
 export function App() {
-  useSectionScroll();
+  useSmoothScroll();
   return (
     <PrefsProvider>
       <GoldDust />

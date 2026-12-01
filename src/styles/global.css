@@ -33,8 +33,8 @@
   min-width: 0;
 }
 
-/* section-to-section movement is driven by hooks/useSectionScroll.ts (no CSS snapping,
-   which fights a scripted glide and causes jumps on trackpads) */
+/* scrolling and section settling are driven by Lenis (hooks/useSmoothScroll.ts);
+   CSS snapping is deliberately not used, as it fights a smoothed scroll */
 html {
   scroll-padding-top: var(--header-h);
   overscroll-behavior-y: none;
