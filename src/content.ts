@@ -81,7 +81,7 @@ export const SETTINGS: Settings = {
   name2: "Serban Nakamura",
   initials: "RN",
   email: "radu.ichiro@gmail.com",
-  linkedin: "https://www.linkedin.com/search/results/people/?keywords=Radu%20Ichiro%20Serban%20Nakamura",
+  linkedin: "https://www.linkedin.com/in/radu-ichiro-%C8%99erban-nakamura-117740278",
   photo: "",
   cvEn: "",
   cvFr: "",
