@@ -82,7 +82,7 @@ export const SETTINGS: Settings = {
   initials: "RN",
   email: "radu.ichiro@gmail.com",
   linkedin: "https://www.linkedin.com/in/radu-ichiro-%C8%99erban-nakamura-117740278",
-  photo: "",
+  photo: "/portrait.jpg",
   cvEn: "",
   cvFr: "",
   defaultLang: "en",
