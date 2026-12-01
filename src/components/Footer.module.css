@@ -1,5 +1,4 @@
 .footer {
-  scroll-snap-align: end;
   padding: 28px 0;
   color: var(--muted);
   font-size: 14px;

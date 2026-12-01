@@ -33,23 +33,11 @@
   min-width: 0;
 }
 
+/* section-to-section movement is driven by hooks/useSectionScroll.ts (no CSS snapping,
+   which fights a scripted glide and causes jumps on trackpads) */
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: var(--header-h);
-}
-
-/* section-by-section scrolling: firm on large screens, gentle on phones and short windows
-   (sections taller than the screen stay freely scrollable) */
-@media (min-width: 821px) and (min-height: 620px) {
-  html {
-    scroll-snap-type: y mandatory;
-  }
-}
-
-@media (max-width: 820px), (max-height: 619px) {
-  html {
-    scroll-snap-type: y proximity;
-  }
+  overscroll-behavior-y: none;
 }
 
 body {
@@ -115,7 +103,6 @@ footer {
   justify-content: center;
   min-height: calc(100svh - var(--header-h));
   padding: clamp(56px, 6vw, 84px) 0 clamp(40px, 5vw, 64px);
-  scroll-snap-align: start;
 }
 
 .band > .wrap {
@@ -199,10 +186,6 @@ footer {
   *::after {
     transition: none !important;
     animation: none !important;
-  }
-
-  html {
-    scroll-behavior: auto;
   }
 
   .reveal {

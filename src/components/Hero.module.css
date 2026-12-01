@@ -5,7 +5,6 @@
   min-height: 100svh;
   padding: calc(var(--header-h) + 40px) 0 48px;
   overflow: hidden;
-  scroll-snap-align: start;
 }
 
 .hero > :global(.wrap) {

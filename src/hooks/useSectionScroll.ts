@@ -1,77 +1,109 @@
 import { useEffect } from "react";
 import { useMediaQuery, useReducedMotion } from "./useMediaQuery";
 
+/** Wheel distance (px) a gesture needs before the page moves to the next section. */
 const THRESHOLD = 40;
-/** Length of one section-to-section glide. */
-const DURATION_MS = 1150;
-const LOCK_MS = DURATION_MS + 150;
-const QUIET_MS = 180;
+/** A pause this long between wheel events marks the start of a new gesture. */
+const QUIET_MS = 200;
 
-/* gentle start, gentle landing */
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-/**
- * Glides the page to `top` with an eased curve. Native smooth scrolling is too abrupt, and CSS
- * snapping would fight a frame-by-frame scroll, so snapping is paused for the glide.
- */
-function glideTo(top: number, onDone: () => void): () => void {
-  const root = document.documentElement;
-  const start = window.scrollY;
-  const distance = top - start;
-  const t0 = performance.now();
-  let raf = 0;
-  root.style.scrollSnapType = "none";
-  root.style.scrollBehavior = "auto";
+/* longer trips take a little longer, within a calm range */
+const durationFor = (distance: number) => Math.min(1500, Math.max(1000, 700 + Math.abs(distance) * 0.35));
 
-  const finish = () => {
-    root.style.scrollSnapType = "";
-    root.style.scrollBehavior = "";
-    onDone();
-  };
-  const step = (now: number) => {
-    const t = Math.min(1, (now - t0) / DURATION_MS);
-    window.scrollTo(0, start + distance * easeInOutCubic(t));
-    if (t < 1) raf = requestAnimationFrame(step);
-    else finish();
-  };
-  raf = requestAnimationFrame(step);
-  return () => {
-    cancelAnimationFrame(raf);
-    finish();
-  };
-}
+const headerHeight = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 64;
+const sectionTops = () => Array.from(document.querySelectorAll<HTMLElement>("main > section"));
+const maxScroll = () => document.documentElement.scrollHeight - window.innerHeight;
 
 /**
- * On large screens with a mouse or trackpad, one wheel or swipe gesture moves exactly one section.
- * A section taller than the screen is scrolled normally until its edge is reached.
- * Keyboard and touch scrolling keep the native CSS scroll snapping.
+ * Section-by-section scrolling with one eased glide for the wheel (mouse and trackpad on large
+ * screens), the keyboard and in-page links. Touch screens keep free native scrolling; links still
+ * glide there. With "reduce motion", links and keys jump instantly and the wheel stays native.
  */
 export function useSectionScroll(): void {
-  const large = useMediaQuery("(min-width: 821px) and (min-height: 620px) and (pointer: fine)");
+  const wheelMode = useMediaQuery("(min-width: 821px) and (min-height: 620px) and (pointer: fine)");
   const reduced = useReducedMotion();
-  const enabled = large && !reduced;
 
   useEffect(() => {
-    if (!enabled) return;
-
-    let lockedUntil = 0;
+    let raf = 0;
+    let gliding = false;
+    let glideEnd = 0;
     let lastWheel = 0;
     let acc = 0;
-    /* true from a jump until the gesture's trackpad inertia has died out */
+    /* true after a glide until the gesture that caused it (and its trackpad inertia) has ended */
     let draining = false;
-    let cancelGlide: (() => void) | null = null;
 
-    const headerHeight = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 64;
-    const sections = () => Array.from(document.querySelectorAll<HTMLElement>("main > section"));
+    const stopGlide = () => {
+      cancelAnimationFrame(raf);
+      gliding = false;
+    };
+
+    const glideTo = (rawTop: number) => {
+      const top = Math.max(0, Math.min(maxScroll(), Math.round(rawTop)));
+      stopGlide();
+      if (reduced) {
+        window.scrollTo(0, top);
+        return;
+      }
+      const start = window.scrollY;
+      const distance = top - start;
+      if (Math.abs(distance) < 1) return;
+      const duration = durationFor(distance);
+      const t0 = performance.now();
+      gliding = true;
+      glideEnd = t0 + duration;
+      const step = (now: number) => {
+        const t = Math.min(1, (now - t0) / duration);
+        window.scrollTo(0, start + distance * easeInOutCubic(t));
+        if (t < 1) raf = requestAnimationFrame(step);
+        else gliding = false;
+      };
+      raf = requestAnimationFrame(step);
+    };
+
+    /** Index of the section whose top is at or just above the top of the screen. */
+    const currentIndex = (list: HTMLElement[], header: number) => {
+      const y = window.scrollY;
+      let index = 0;
+      list.forEach((s, i) => {
+        if (s.offsetTop - header <= y + 8) index = i;
+      });
+      return index;
+    };
+
+    const go = (dir: 1 | -1): boolean => {
+      const list = sectionTops();
+      const header = headerHeight();
+      const index = currentIndex(list, header);
+      const current = list[index];
+      if (!current) return false;
+      const y = window.scrollY;
+      const top = current.offsetTop - header;
+      /* going up from inside a section first returns to its top */
+      if (dir < 0 && y - top > 8) {
+        glideTo(top);
+        return true;
+      }
+      const target = list[index + dir];
+      if (target) {
+        glideTo(target.offsetTop - header);
+        return true;
+      }
+      if (dir > 0 && y < maxScroll() - 1) {
+        glideTo(maxScroll());
+        return true;
+      }
+      return false;
+    };
 
     const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      if (!wheelMode || reduced || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
       const now = performance.now();
       const quiet = now - lastWheel > QUIET_MS;
       lastWheel = now;
 
-      /* during a jump, and until the gesture's inertia dies out, swallow the wheel */
-      if (now < lockedUntil) {
+      /* while gliding, and while the gesture that started it is still sending events, hold the page */
+      if (gliding || now < glideEnd) {
         e.preventDefault();
         return;
       }
@@ -83,53 +115,83 @@ export function useSectionScroll(): void {
         draining = false;
       }
 
-      const list = sections();
-      if (!list.length) return;
+      /* only a section taller than the screen is scrolled natively, until its edge */
+      const list = sectionTops();
       const header = headerHeight();
-      const y = window.scrollY;
-      const view = window.innerHeight;
-      const dir = e.deltaY > 0 ? 1 : -1;
-
-      /* the section currently under the top of the screen */
-      let index = 0;
-      list.forEach((s, i) => {
-        if (s.offsetTop - header <= y + 4) index = i;
-      });
-      const current = list[index];
-      if (!current) return;
-      const top = current.offsetTop - header;
-      const bottom = current.offsetTop + current.offsetHeight;
-
-      /* inside a tall section: scroll normally until its edge */
-      const roomBelow = bottom - (y + view) > 2;
-      const roomAbove = y - top > 2;
-      if ((dir > 0 && roomBelow) || (dir < 0 && roomAbove)) return;
-
-      const target = list[index + dir];
-      if (!target) {
-        /* past the last section the footer is reached normally */
-        if (dir > 0) return;
-        e.preventDefault();
-        return;
+      const current = list[currentIndex(list, header)];
+      if (current && current.offsetHeight > window.innerHeight - header + 4) {
+        const y = window.scrollY;
+        const top = current.offsetTop - header;
+        const bottom = current.offsetTop + current.offsetHeight;
+        const dir = e.deltaY > 0 ? 1 : -1;
+        if ((dir > 0 && bottom - (y + window.innerHeight) > 2) || (dir < 0 && y - top > 2)) {
+          acc = 0;
+          return;
+        }
       }
 
       e.preventDefault();
       if (quiet) acc = 0;
-
       acc += e.deltaY;
       if (Math.abs(acc) < THRESHOLD) return;
+      const dir = acc > 0 ? 1 : -1;
       acc = 0;
-      draining = true;
-      lockedUntil = now + LOCK_MS;
-      cancelGlide = glideTo(target.offsetTop - header, () => {
-        cancelGlide = null;
-      });
+      if (go(dir)) draining = true;
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      const down = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey);
+      const up = e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey);
+      if (e.key === " " && el && el.closest("button, a, [role=button]")) return;
+      if (down || up) {
+        if (gliding) {
+          e.preventDefault();
+          return;
+        }
+        if (go(down ? 1 : -1)) e.preventDefault();
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        glideTo(0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        glideTo(maxScroll());
+      }
+    };
+
+    /* in-page links (#about, #table…) use the same glide */
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const link = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!link) return;
+      const id = link.getAttribute("href")?.slice(1);
+      const target = id ? document.getElementById(id) : null;
+      if (!target) return;
+      e.preventDefault();
+      glideTo(id === "top" ? 0 : target.offsetTop - headerHeight());
+      history.replaceState(null, "", `#${id}`);
+    };
+
+    /* a touch or scrollbar drag takes over immediately */
+    const onUserTakeover = () => {
+      if (gliding) stopGlide();
+      glideEnd = 0;
     };
 
     window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("click", onClick);
+    window.addEventListener("touchstart", onUserTakeover, { passive: true });
+    window.addEventListener("mousedown", onUserTakeover, { passive: true });
     return () => {
+      stopGlide();
       window.removeEventListener("wheel", onWheel);
-      cancelGlide?.();
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("touchstart", onUserTakeover);
+      window.removeEventListener("mousedown", onUserTakeover);
     };
-  }, [enabled]);
+  }, [wheelMode, reduced]);
 }
