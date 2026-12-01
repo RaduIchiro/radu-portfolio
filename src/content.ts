@@ -61,10 +61,10 @@ export interface Copy {
   play: string;
   menu: string;
   eyebrow: string;
-  status: string;
+  statusTitle: string;
+  statusPlace: string;
   lede: string;
   ctaWork: string;
-  ctaContact: string;
   about: { kicker: string; title: string; short: string; long: string[]; facts: string[] };
   table: { kicker: string; title: string; intro: string; hint: string; flipAll: string; unflipAll: string; hand: HandCard[] };
   skills: { kicker: string; title: string; tipHover: string; tipTouch: string; groups: SkillGroup[] };
@@ -110,14 +110,14 @@ export const COPY: Record<Lang, Copy> = {
     langButton: "FR",
     themeToDark: "Night",
     themeToLight: "Day",
-    pause: "❚❚ PAUSE",
-    play: "▶ PLAY",
+    pause: "Pause animations",
+    play: "Play animations",
     menu: "Menu",
     eyebrow: "◆  NAGOYA  ·  PARIS  ·  BUCHAREST  ◆",
-    status: "Global BBA student · Nagoya University of Commerce & Business",
+    statusTitle: "Global BBA student",
+    statusPlace: "NUCB · Nagoya, Japan",
     lede: "French & Romanian citizen. Grew up between Bucharest and Paris, now studying business in Japan.",
     ctaWork: "SEE MY HAND",
-    ctaContact: "CONTACT",
     about: {
       kicker: "ABOUT",
       title: "Three countries, three languages",
@@ -247,14 +247,14 @@ export const COPY: Record<Lang, Copy> = {
     langButton: "EN",
     themeToDark: "Nuit",
     themeToLight: "Jour",
-    pause: "❚❚ PAUSE",
-    play: "▶ LECTURE",
+    pause: "Mettre les animations en pause",
+    play: "Relancer les animations",
     menu: "Menu",
     eyebrow: "◆  NAGOYA  ·  PARIS  ·  BUCAREST  ◆",
-    status: "Étudiant en Global BBA · Nagoya University of Commerce & Business",
+    statusTitle: "Étudiant en Global BBA",
+    statusPlace: "NUCB · Nagoya, Japon",
     lede: "Nationalités française et roumaine. Grandi entre Bucarest et Paris, j'étudie aujourd'hui le business au Japon.",
     ctaWork: "VOIR MA MAIN",
-    ctaContact: "CONTACT",
     about: {
       kicker: "À PROPOS",
       title: "Trois pays, trois langues",

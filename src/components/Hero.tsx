@@ -33,17 +33,17 @@ export function Hero() {
               </span>
             </span>
           </h1>
-          <p className={styles.status}>{t.status}</p>
+          <p className={styles.status}>
+            {t.statusTitle}
+            <span>{t.statusPlace}</span>
+          </p>
           <p className={styles.lede}>{t.lede}</p>
           <div className="cta">
             <a className="btn btn-primary" href="#table">
               {t.ctaWork}
             </a>
-            <a className="btn" href="#contact">
-              {t.ctaContact}
-            </a>
           </div>
-          <ContactButtons />
+          <ContactButtons variant="links" />
         </Reveal>
 
         <div className={styles.stage}>
@@ -54,8 +54,8 @@ export function Hero() {
               </div>
             </div>
           </Carousel3D>
-          <button className={styles.pause} type="button" aria-pressed={paused} onClick={togglePaused}>
-            {paused ? t.play : t.pause}
+          <button className={styles.pause} type="button" aria-pressed={paused} aria-label={paused ? t.play : t.pause} title={paused ? t.play : t.pause} onClick={togglePaused}>
+            <span aria-hidden="true">{paused ? "▶" : "❚❚"}</span>
           </button>
         </div>
       </div>

@@ -6,3 +6,34 @@
   justify-content: center;
   margin: 0;
 }
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin-top: 22px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  color: var(--gold);
+  font-size: 14px;
+  letter-spacing: 0.18em;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.3s, color 0.3s;
+}
+
+.link:hover,
+.link:focus-visible {
+  color: var(--gold2);
+  border-bottom-color: var(--gold2);
+}
+
+.link svg {
+  width: 15px;
+  height: 15px;
+}

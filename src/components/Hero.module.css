@@ -89,9 +89,18 @@
 }
 
 .status {
-  font-size: clamp(18px, 2vw, 21px);
-  margin: 24px 0 6px;
+  font-size: clamp(19px, 2vw, 22px);
+  margin: 24px 0 10px;
   font-weight: 400;
+}
+
+.status span {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .lede {
@@ -149,24 +158,33 @@
   object-fit: cover;
 }
 
+/* small round control pinned to the arch's bottom-right corner */
 .pause {
+  --arch-w: 300px;
+  --arch-bottom: 200px;
   position: absolute;
-  right: 0;
-  bottom: 6px;
+  left: calc(50% + var(--arch-w) / 2 - 18px);
+  top: calc(50% + var(--arch-bottom) - 18px);
   z-index: 2;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
   background: var(--bg);
-  color: var(--muted);
-  font: 400 12px "Josefin Sans", sans-serif;
-  letter-spacing: 0.14em;
+  color: var(--gold);
+  font: 400 11px "Josefin Sans", sans-serif;
+  letter-spacing: -0.05em;
   cursor: pointer;
+  transition: background-color 0.3s, color 0.3s;
 }
 
-.pause:hover {
-  color: var(--gold);
-  border-color: var(--gold);
+.pause:hover,
+.pause:focus-visible {
+  background: var(--gold);
+  color: var(--bg);
 }
 
 @media (max-width: 820px) {
@@ -188,6 +206,11 @@
   .arch {
     width: 210px;
     margin: -150px 0 0 -105px;
+  }
+
+  .pause {
+    --arch-w: 210px;
+    --arch-bottom: 130px;
   }
 }
 
