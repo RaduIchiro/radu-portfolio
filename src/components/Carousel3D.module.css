@@ -32,6 +32,25 @@
   transform: rotateY(var(--a)) translateZ(var(--rad));
 }
 
+/* counter-rotates against the orbit, so every card always faces the viewer:
+   no card is ever seen edge-on, nothing needs to fade */
+.spin {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: counterOrbit 30s linear infinite;
+  will-change: transform;
+}
+
+@keyframes counterOrbit {
+  from {
+    transform: rotateY(calc(var(--a) * -1));
+  }
+  to {
+    transform: rotateY(calc(var(--a) * -1 + 360deg));
+  }
+}
+
 .float {
   position: absolute;
   inset: 0;
@@ -49,30 +68,6 @@
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   overflow: hidden;
-}
-
-/* each card fades while it is seen edge-on (sides of the orbit), so no thin slivers show */
-.face,
-.back {
-  animation: edgeFade 30s linear infinite;
-  animation-delay: calc((var(--k) / 6 - 1) * 30s);
-}
-
-@keyframes edgeFade {
-  0%,
-  10%,
-  40%,
-  60%,
-  90%,
-  100% {
-    opacity: 1;
-  }
-  20%,
-  30%,
-  70%,
-  80% {
-    opacity: 0;
-  }
 }
 
 .face {
@@ -154,9 +149,8 @@
 }
 
 .paused .orbit,
+.paused .spin,
 .paused .float,
-.paused .face,
-.paused .back,
 .paused .face::after {
   animation-play-state: paused;
 }

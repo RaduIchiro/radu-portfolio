@@ -20,7 +20,7 @@ interface Props {
   children: ReactNode;
 }
 
-/** Six playing cards slowly orbiting the arch in 3D, floating, with gold glints. */
+/** Six playing cards slowly orbiting the arch in 3D, always facing the viewer, floating, with gold glints. */
 export function Carousel3D({ paused, children }: Props) {
   return (
     <div className={cx(styles.scene, paused && styles.paused)}>
@@ -31,6 +31,7 @@ export function Carousel3D({ paused, children }: Props) {
             const style: CSSVars = { "--a": `${k * 60}deg`, "--k": k };
             return (
               <div key={k} className={styles.card} style={style}>
+                <div className={styles.spin}>
                 <div className={styles.float}>
                   <div className={styles.face}>
                     <span className={cx(styles.corner, styles.tl, red)}>
@@ -46,6 +47,7 @@ export function Carousel3D({ paused, children }: Props) {
                     </span>
                   </div>
                   <div className={styles.back} />
+                </div>
                 </div>
               </div>
             );
