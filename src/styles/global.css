@@ -36,6 +36,7 @@
 /* scrolling and section settling are driven by Lenis (hooks/useSmoothScroll.ts);
    CSS snapping is deliberately not used, as it fights a smoothed scroll */
 html {
+  overflow-x: clip;
   scroll-padding-top: var(--header-h);
   overscroll-behavior-y: none;
 }
