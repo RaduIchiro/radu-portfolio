@@ -1,0 +1,71 @@
+# Radu Ichiro Serban Nakamura — Portfolio
+
+Site portfolio personnel d'une seule page, style speakeasy Art déco, en anglais et en français.
+
+**Stack :** React 18 · TypeScript (strict) · Vite 5 · CSS Modules · polices auto-hébergées (Limelight, Josefin Sans).
+
+## Fonctionnalités
+
+- Écran d'accueil avec carrousel 3D de cartes à jouer, monogramme Art déco animé et reflet doré sur le nom
+- Poussière d'or animée sur toute la page (canvas)
+- Expériences présentées comme une main de cartes que l'on retourne
+- Compétences en piles de jetons qui s'ouvrent au survol ou au toucher
+- Globe doré animé (Bucarest → Paris → Nagoya) relié aux tickets d'études
+- Bouton anglais / français, thème nuit / jour, bouton pause des animations (préférences mémorisées)
+- Respecte « réduire les animations » du système ; animations prévues pour tenir 60 images par seconde
+
+## Prérequis
+
+- Node.js 18 ou plus récent
+- npm
+
+## Installation et développement
+
+```bash
+npm install
+npm run dev        # serveur local sur http://localhost:5173
+```
+
+## Scripts
+
+| Commande | Rôle |
+| --- | --- |
+| `npm run dev` | Serveur de développement avec rechargement à chaud |
+| `npm run typecheck` | Vérification TypeScript sans compilation |
+| `npm run build` | Vérification des types puis build de production dans `dist/` |
+| `npm run preview` | Sert le build de production en local |
+
+## Modifier le contenu
+
+Tous les textes et réglages sont dans **`src/content.ts`** :
+
+- `SETTINGS` : nom, initiales, e-mail, lien LinkedIn, photo, CV, langue et thème par défaut
+- `COPY.en` / `COPY.fr` : tous les textes, expériences, compétences et études, en anglais et en français
+
+Pour ajouter une photo ou des CV, placez les fichiers dans `public/` (par exemple `public/photo.jpg`) et indiquez le chemin dans `SETTINGS` (`photo: "/photo.jpg"`). Laisser une valeur vide (`""`) masque l'élément correspondant.
+
+## Structure
+
+```
+src/
+├── App.tsx                 # assemblage des sections
+├── main.tsx                # point d'entrée, polices et styles globaux
+├── content.ts              # tout le contenu éditable et ses types
+├── components/             # une section ou un élément par fichier, chacun avec son CSS Module
+├── hooks/                  # préférences (langue, thème, pause), visibilité, media queries, boucle canvas
+├── lib/                    # rendu du globe et de la poussière d'or, utilitaires
+└── styles/global.css       # variables de thème, base, boutons
+public/
+└── favicon.svg
+```
+
+## Déploiement (Vercel)
+
+Le projet est détecté automatiquement par Vercel comme projet **Vite** :
+
+- Commande de build : `npm run build`
+- Dossier de sortie : `dist`
+- Commande d'installation : `npm install`
+- Aucune variable d'environnement n'est nécessaire
+
+Une fois le dépôt GitHub relié à un projet Vercel, chaque commit poussé sur `main` déclenche automatiquement un nouveau déploiement de production, et chaque autre branche un déploiement de prévisualisation.

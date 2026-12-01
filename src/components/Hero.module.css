@@ -1,0 +1,199 @@
+.hero {
+  position: relative;
+  padding: 120px 0 80px;
+  overflow: hidden;
+}
+
+.rays {
+  position: absolute;
+  left: 50%;
+  bottom: -40%;
+  width: 180vmax;
+  height: 180vmax;
+  transform: translateX(-10%);
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+.grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+}
+
+.title {
+  font-size: clamp(44px, 7vw, 88px);
+  line-height: 1.02;
+  margin: 18px 0 0;
+}
+
+.shine {
+  position: relative;
+  display: block;
+  color: var(--gold);
+}
+
+/* composited shimmer: a masked band slides right while its copy of the text slides left */
+.band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 25%;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%, #000 55%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 45%, #000 55%, transparent);
+  animation: bandOut 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.bandInner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 400%;
+  color: #fff1c2;
+  animation: bandIn 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.paused .band,
+.paused .bandInner {
+  animation-play-state: paused;
+}
+
+@keyframes bandOut {
+  0%,
+  60% {
+    transform: translateX(-100%);
+  }
+  90%,
+  100% {
+    transform: translateX(400%);
+  }
+}
+
+@keyframes bandIn {
+  0%,
+  60% {
+    transform: translateX(25%);
+  }
+  90%,
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.status {
+  font-size: clamp(18px, 2vw, 21px);
+  margin: 24px 0 6px;
+  font-weight: 400;
+}
+
+.lede {
+  color: var(--muted);
+  margin: 0 0 30px;
+  max-width: 48ch;
+}
+
+.stage {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 460px);
+  height: 560px;
+  perspective: 1500px;
+  perspective-origin: 50% 40%;
+}
+
+.arch {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 300px;
+  aspect-ratio: 3 / 4;
+  margin: -200px 0 0 -150px;
+  transform: translateZ(0);
+  border: 1px solid var(--gold);
+  border-radius: 170px 170px 0 0;
+  padding: 12px;
+}
+
+.arch::after {
+  content: "◆";
+  position: absolute;
+  left: 50%;
+  bottom: -13px;
+  transform: translateX(-50%);
+  color: var(--gold);
+  background: var(--bg);
+  padding: 0 10px;
+  font-size: 18px;
+}
+
+.archInner {
+  position: relative;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 158px 158px 0 0;
+  overflow: hidden;
+  background: var(--bg2);
+}
+
+.archInner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pause {
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  z-index: 2;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font: 400 12px "Josefin Sans", sans-serif;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+}
+
+.pause:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+
+@media (max-width: 820px) {
+  .hero {
+    padding-top: 100px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stage {
+    order: -1;
+    width: 100%;
+    height: 420px;
+    perspective: 1100px;
+  }
+
+  .arch {
+    width: 210px;
+    margin: -150px 0 0 -105px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band,
+  .pause {
+    display: none;
+  }
+}

@@ -1,0 +1,104 @@
+.plaques {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.centered {
+  justify-content: center;
+  margin: 0 0 24px;
+}
+
+.plaque {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--gold);
+  background: color-mix(in srgb, var(--bg2) 92%, transparent);
+  color: var(--ink);
+  text-decoration: none;
+  overflow: hidden;
+  text-align: left;
+}
+
+.plaque::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+
+.plaque::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 236, 180, 0.22) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.8s;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.plaque:hover::after {
+  transform: translateX(120%);
+}
+
+.medal {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--bg);
+}
+
+.medal svg {
+  width: 18px;
+  height: 18px;
+}
+
+.text {
+  position: relative;
+  z-index: 1;
+  text-decoration: none;
+}
+
+.text small {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--gold);
+}
+
+.text b {
+  display: block;
+  font-weight: 400;
+  font-size: 16px;
+  word-break: break-all;
+}
+
+.copy {
+  position: relative;
+  z-index: 1;
+  margin-left: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: 400 11px "Josefin Sans", sans-serif;
+  letter-spacing: 0.18em;
+  cursor: pointer;
+}
+
+.copy:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+}

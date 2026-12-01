@@ -1,0 +1,161 @@
+/* Speakeasy Art déco — black, gold, cream, a touch of bordeaux. Limelight + Josefin Sans. */
+:root {
+  --bg: #121110;
+  --bg2: #1a1816;
+  --ink: #efe6d2;
+  --gold: #c9a24a;
+  --gold2: #e4c77a;
+  --muted: #a89e8a;
+  --red: #6e1423;
+  --card: #efe6d2;
+  --card-ink: #1a1816;
+  --line: rgba(201, 162, 74, 0.35);
+  --header-h: 64px;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #efe6d2;
+  --bg2: #e6dac1;
+  --ink: #1a1816;
+  --gold: #8c6a1e;
+  --gold2: #a9822c;
+  --muted: #6b6253;
+  --card: #fbf6ea;
+  --line: rgba(140, 106, 30, 0.4);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 12px);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 300 18px/1.6 "Josefin Sans", system-ui, sans-serif;
+  overflow-x: clip;
+  transition: background-color 0.4s, color 0.4s;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Limelight", Georgia, serif;
+  font-weight: 400;
+  margin: 0;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+main,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+.wrap {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 max(5vw, 18px);
+}
+
+.band {
+  padding: clamp(60px, 8vw, 104px) 0;
+}
+
+.eyebrow {
+  color: var(--gold);
+  font-size: 14px;
+  letter-spacing: 0.28em;
+  font-weight: 400;
+}
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 24px;
+  text-decoration: none;
+  font: 400 15px "Josefin Sans", sans-serif;
+  letter-spacing: 0.14em;
+  border: 1px solid var(--gold);
+  background: transparent;
+  color: var(--gold);
+  cursor: pointer;
+  transition: color 0.3s, background-color 0.3s, border-color 0.3s;
+}
+
+.btn-primary {
+  background: var(--gold);
+  color: var(--bg);
+}
+
+.btn:hover {
+  background: var(--gold2);
+  border-color: var(--gold2);
+  color: var(--bg);
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* scroll reveal (see components/Reveal.tsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.8s, transform 0.8s;
+}
+
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

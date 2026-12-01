@@ -1,0 +1,26 @@
+.social {
+  display: flex;
+  gap: 6px;
+}
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  text-decoration: none;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.icon:hover,
+.icon:focus-visible {
+  background: var(--gold);
+  color: var(--bg);
+}
+
+.icon svg {
+  width: 18px;
+  height: 18px;
+}
