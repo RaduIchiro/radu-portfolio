@@ -8,7 +8,7 @@ Site portfolio personnel d'une seule page, en anglais et en français. Il repren
 
 ## Fonctionnalités
 
-- **Écran de verrouillage** (accueil) : date et grande heure de Nagoya, photo ronde, nom, rôle, bouton vers les expériences, widget avec l'heure réelle de Bucarest, Paris et Nagoya, widget « En bref » (langues, autorisation de travail)
+- **Écran de verrouillage** (accueil) : date et grande heure de Nagoya, photo ronde, nom, rôle, bouton vers les expériences, widget avec l'heure réelle de Bucarest, Paris et Nagoya, widget « En bref » (langues, autorisation de travail), widget « Itinéraire » où un avion vole en boucle de Bucarest à Paris puis Nagoya, et un fond d'écran vivant (des lumières qui dérivent lentement)
 - **Notes** (à propos) : deux notes dans la barre latérale, l'histoire et les faits clés
 - **Fichiers** (expériences) : liste de fichiers avec date, aperçu du fichier choisi, étiquettes dans la barre latérale pour filtrer, lien vers le portefeuille
 - **Réglages** (compétences) : catégories dans la barre latérale, listes groupées avec la source de chaque compétence (aucun niveau inventé)

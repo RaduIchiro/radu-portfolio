@@ -28,6 +28,10 @@
   --hl-ink: #1f1f24;
   /* wallpaper and liquid glass */
   --wall-base: #eef0f6;
+  /* colours of the slowly drifting light on the lock screen (Hero.module.css) */
+  --blob-a: rgba(110, 160, 255, 0.5);
+  --blob-b: rgba(200, 160, 255, 0.45);
+  --blob-c: rgba(120, 225, 200, 0.4);
   --wall: radial-gradient(60% 55% at 8% 4%, rgba(120, 170, 255, 0.55), transparent 70%),
     radial-gradient(50% 50% at 95% 10%, rgba(196, 176, 255, 0.55), transparent 70%),
     radial-gradient(55% 50% at 0% 100%, rgba(255, 186, 214, 0.5), transparent 70%),
@@ -65,6 +69,9 @@
   --paper-ink: #2a2a2e;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 36px rgba(0, 0, 0, 0.45);
   --wall-base: #0e0f15;
+  --blob-a: rgba(50, 100, 230, 0.4);
+  --blob-b: rgba(130, 70, 220, 0.34);
+  --blob-c: rgba(20, 150, 135, 0.28);
   --wall: radial-gradient(60% 55% at 8% 4%, rgba(46, 92, 210, 0.42), transparent 70%),
     radial-gradient(50% 50% at 95% 10%, rgba(110, 70, 200, 0.38), transparent 70%),
     radial-gradient(55% 50% at 0% 100%, rgba(170, 50, 120, 0.3), transparent 70%),

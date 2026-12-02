@@ -1,17 +1,86 @@
 /* lock screen: fills the first screen */
 .lock {
+  position: relative;
   display: flex;
   align-items: center;
   min-height: 100svh;
   padding: calc(var(--menubar-h) + 28px) 0 calc(var(--dock-h) + 8px);
 }
 
+/* living wallpaper, behind the content; it fades out at the bottom into the page */
+.lights {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 65%, transparent);
+  mask-image: linear-gradient(#000 65%, transparent);
+}
+
+.light {
+  position: absolute;
+  width: 62vmax;
+  height: 62vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--blob-a), transparent);
+  animation: driftA 34s ease-in-out infinite alternate;
+}
+
+.light:nth-child(1) {
+  left: -18vmax;
+  top: -24vmax;
+}
+
+.light:nth-child(2) {
+  right: -20vmax;
+  top: -10vmax;
+  background: radial-gradient(closest-side, var(--blob-b), transparent);
+  animation-name: driftB;
+  animation-duration: 41s;
+}
+
+.light:nth-child(3) {
+  left: 18vmax;
+  bottom: -34vmax;
+  background: radial-gradient(closest-side, var(--blob-c), transparent);
+  animation-name: driftC;
+  animation-duration: 29s;
+}
+
+@keyframes driftA {
+  50% {
+    transform: translate(22vmax, 10vmax) scale(1.15);
+  }
+  100% {
+    transform: translate(8vmax, 22vmax) scale(0.9);
+  }
+}
+
+@keyframes driftB {
+  50% {
+    transform: translate(-24vmax, 14vmax) scale(0.85);
+  }
+  100% {
+    transform: translate(-10vmax, 26vmax) scale(1.2);
+  }
+}
+
+@keyframes driftC {
+  50% {
+    transform: translate(16vmax, -18vmax) scale(1.2);
+  }
+  100% {
+    transform: translate(-14vmax, -8vmax) scale(0.95);
+  }
+}
+
 .inner {
+  position: relative;
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(18px, 3vw, 30px);
+  gap: clamp(14px, 2.4vw, 24px);
 }
 
 .clock {
@@ -34,7 +103,7 @@
 .time {
   margin: 0;
   font-family: "Poppins", sans-serif;
-  font-size: clamp(84px, 14vw, 172px);
+  font-size: clamp(80px, 12vw, 150px);
   font-weight: 600;
   line-height: 0.95;
   letter-spacing: -0.04em;
@@ -207,8 +276,19 @@
   justify-self: end;
 }
 
-.glance {
+/* right column: "At a glance" above the route widget */
+.stack {
   justify-self: start;
+  display: grid;
+  gap: 14px;
+  width: min(330px, 100%);
+}
+
+.stack > .widget {
+  width: 100%;
+}
+
+.glance {
   padding: 18px 20px;
   background: var(--glass-strong);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -308,8 +388,12 @@
   }
 
   .grid > .widget:first-child,
-  .glance {
+  .stack {
     justify-self: center;
+  }
+
+  .stack {
+    width: min(360px, 100%);
   }
 
   .widget {
