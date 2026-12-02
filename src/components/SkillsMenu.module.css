@@ -1,0 +1,135 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+/* stepped Art déco corners, drawn with a clipped gold frame + inner panel */
+.panel {
+  --cut: 18px;
+  position: relative;
+  height: 100%;
+  padding: 1px;
+  background: linear-gradient(160deg, var(--gold2), var(--gold) 40%, color-mix(in srgb, var(--gold) 55%, transparent));
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  transition: transform 0.35s ease;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  background: var(--bg2);
+  clip-path: inherit;
+}
+
+.panel > * {
+  position: relative;
+}
+
+@media (hover: hover) {
+  .panel:hover {
+    transform: translateY(-4px);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 22px 28px 14px;
+  border-bottom: 1px solid var(--line);
+  margin: 0 18px;
+}
+
+.head h3 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.num {
+  font-family: "Limelight", serif;
+  font-size: 15px;
+  color: var(--gold);
+}
+
+.head::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  margin-left: auto;
+  align-self: center;
+  transform: rotate(45deg);
+  background: var(--c);
+  box-shadow: 0 0 0 2px var(--bg2), 0 0 0 3px var(--gold);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 14px 46px 26px;
+}
+
+.list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 0;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  transition-delay: calc(0.15s + var(--i) * 0.09s);
+}
+
+:global(.is-in) .list li {
+  opacity: 1;
+  transform: none;
+}
+
+.name {
+  font-size: 17px;
+  color: var(--ink);
+}
+
+.leader {
+  flex: 1 1 auto;
+  min-width: 18px;
+  border-bottom: 1px dotted color-mix(in srgb, var(--gold) 70%, transparent);
+  transform: translateY(-4px);
+}
+
+.note {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .list {
+    padding: 10px 30px 22px;
+  }
+  .head {
+    padding: 20px 12px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list li {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .panel {
+    transition: none;
+  }
+}

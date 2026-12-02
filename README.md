@@ -11,7 +11,7 @@ Site portfolio personnel d'une seule page, style speakeasy Art déco, en anglais
 - Écran d'accueil avec carrousel 3D de cartes à jouer, monogramme Art déco animé et reflet doré sur le nom
 - Poussière d'or animée sur toute la page (canvas)
 - Expériences présentées comme une main de cartes que l'on retourne
-- Compétences en piles de jetons qui s'ouvrent au survol ou au toucher
+- Compétences présentées comme une carte Art déco (panneaux par catégorie, style menu de speakeasy)
 - Globe doré animé (Bucarest → Paris → Nagoya) relié aux tickets d'études
 - Bouton anglais / français, thème nuit / jour, bouton pause des animations (préférences mémorisées)
 - Respecte « réduire les animations » du système ; animations prévues pour tenir 60 images par seconde

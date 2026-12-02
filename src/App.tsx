@@ -1,5 +1,5 @@
 import { About } from "./components/About";
-import { ChipPiles } from "./components/ChipPiles";
+import { SkillsMenu } from "./components/SkillsMenu";
 import { Contact } from "./components/Contact";
 import { Education } from "./components/Education";
 import { Footer } from "./components/Footer";
@@ -20,7 +20,7 @@ export function App() {
         <Hero />
         <About />
         <Hand />
-        <ChipPiles />
+        <SkillsMenu />
         <Education />
         <Contact />
       </main>

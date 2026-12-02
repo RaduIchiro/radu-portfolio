@@ -67,7 +67,7 @@ export interface Copy {
   ctaWork: string;
   about: { kicker: string; title: string; short: string; long: string[]; facts: string[] };
   table: { kicker: string; title: string; intro: string; hint: string; flipAll: string; unflipAll: string; hand: HandCard[] };
-  skills: { kicker: string; title: string; tipHover: string; tipTouch: string; groups: SkillGroup[] };
+  skills: { kicker: string; title: string; groups: SkillGroup[] };
   education: { kicker: string; title: string; cities: [string, string, string]; items: EducationItem[] };
   contact: { kicker: string; title: string; intro: string; cvEn: string; cvFr: string };
   links: { linkedin: string; email: string };
@@ -178,9 +178,7 @@ export const COPY: Record<Lang, Copy> = {
     },
     skills: {
       kicker: "SKILLS",
-      title: "My chips",
-      tipHover: "HOVER TO OPEN",
-      tipTouch: "TAP TO OPEN",
+      title: "What I bring to the table",
       groups: [
         {
           title: "Languages",
@@ -315,9 +313,7 @@ export const COPY: Record<Lang, Copy> = {
     },
     skills: {
       kicker: "COMPÉTENCES",
-      title: "Mes jetons",
-      tipHover: "SURVOLER POUR OUVRIR",
-      tipTouch: "TOUCHER POUR OUVRIR",
+      title: "Ce que j'apporte",
       groups: [
         {
           title: "Langues",
