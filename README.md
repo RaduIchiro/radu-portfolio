@@ -18,6 +18,7 @@ Site portfolio personnel d'une seule page, en anglais et en français. Il repren
 - Dock en bas de l'écran (un point indique l'app affichée) et barre de menu avec lien vers le portefeuille, pause, langue, thème et heure de Nagoya
 - Curseur guide « Radu » : trois bulles d'aide (changer de langue, bouton pause, ouvrir un fichier), une seule à la fois, chacune une seule fois par visiteur
 - Bouton anglais / français, thème nuit / jour (nuit par défaut), bouton pause (préférences mémorisées)
+- Animations : l'écran de verrouillage glisse vers le haut au défilement, chaque fenêtre sort de son icône du dock, les chiffres de l'heure glissent à chaque minute, une notification Mail descend sur l'accueil, les épingles de l'itinéraire tombent une à une et sautent quand le globe passe sur leur ville
 - Animations sur `transform` et `opacity` uniquement en dehors du canvas et du SVG ; les boucles s'arrêtent hors de l'écran, avec le bouton pause et avec « réduire les animations »
 
 ## Prérequis
