@@ -32,6 +32,8 @@ export interface HandCard {
   org: string;
   points: string[];
   tags: string[];
+  /** Optional link shown on the back of the card once it is turned over */
+  link?: { href: string; label: string };
 }
 
 export interface Skill {
@@ -172,7 +174,8 @@ export const COPY: Record<Lang, Copy> = {
             "Fixed monthly contributions, with a diversified ETF core.",
             "Written investment rules: limit orders only, scheduled reviews, every change documented before it is applied."
           ],
-          tags: ["Personal finance", "Risk management", "Discipline"]
+          tags: ["Personal finance", "Risk management", "Discipline"],
+          link: { href: "https://radu-investments.vercel.app", label: "See the portfolio →" }
         }
       ]
     },
@@ -307,7 +310,8 @@ export const COPY: Record<Lang, Copy> = {
             "Versements mensuels fixes, autour d'un socle d'ETF diversifiés.",
             "Règles écrites : ordres à cours limité uniquement, revues programmées, tout changement documenté avant d'être appliqué."
           ],
-          tags: ["Finance personnelle", "Gestion du risque", "Discipline"]
+          tags: ["Finance personnelle", "Gestion du risque", "Discipline"],
+          link: { href: "https://radu-investments.vercel.app", label: "Voir le portefeuille →" }
         }
       ]
     },

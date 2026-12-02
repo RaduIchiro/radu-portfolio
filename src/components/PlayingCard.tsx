@@ -36,7 +36,7 @@ export function PlayingCard({ card, index, flipped, hint, rotation, lift, onTogg
             <div className={styles.when}>{card.when}</div>
             <div className={styles.hint}>{hint}</div>
           </div>
-          <div className={cx(styles.face, styles.back)}>
+          <div className={cx(styles.face, styles.back, card.link && styles.backWithLink)}>
             <h3>{card.title}</h3>
             <div className={styles.org}>
               {card.org} · {card.when}
@@ -54,6 +54,13 @@ export function PlayingCard({ card, index, flipped, hint, rotation, lift, onTogg
           </div>
         </div>
       </button>
+      {/* a link cannot sit inside the card button, so it is laid over the back of the card and only
+          appears (and becomes focusable) once the card is turned over */}
+      {card.link && (
+        <a className={cx(styles.cardLink, flipped && styles.cardLinkOn)} href={card.link.href} tabIndex={flipped ? 0 : -1} aria-hidden={!flipped}>
+          {card.link.label}
+        </a>
+      )}
     </div>
   );
 }
