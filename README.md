@@ -4,7 +4,7 @@
 
 Site portfolio personnel d'une seule page, style speakeasy Art déco, en anglais et en français.
 
-**Stack :** React 18 · TypeScript (strict) · Vite 5 · CSS Modules · polices auto-hébergées (Limelight, Josefin Sans).
+**Stack :** React 18 · TypeScript (strict) · Vite 6 · CSS Modules · polices auto-hébergées (Limelight, Josefin Sans).
 
 ## Fonctionnalités
 
@@ -18,13 +18,13 @@ Site portfolio personnel d'une seule page, style speakeasy Art déco, en anglais
 
 ## Prérequis
 
-- Node.js 18 ou plus récent
+- Node.js 22.12 ou plus récent
 - npm
 
 ## Installation et développement
 
 ```bash
-npm install
+npm ci             # installe exactement les versions du fichier de verrouillage
 npm run dev        # serveur local sur http://localhost:5173
 ```
 
@@ -58,7 +58,8 @@ src/
 ├── lib/                    # rendu du globe et de la poussière d'or, utilitaires
 └── styles/global.css       # variables de thème, base, boutons
 public/
-└── favicon.svg
+├── favicon.svg
+└── theme.js                # applique le thème enregistré avant l'affichage
 ```
 
 ## Déploiement (Vercel)
@@ -67,7 +68,11 @@ Le projet est détecté automatiquement par Vercel comme projet **Vite** :
 
 - Commande de build : `npm run build`
 - Dossier de sortie : `dist`
-- Commande d'installation : `npm install`
+- Commande d'installation : `npm ci` (fixée dans `vercel.json`)
 - Aucune variable d'environnement n'est nécessaire
 
 Une fois le dépôt GitHub relié à un projet Vercel, chaque commit poussé sur `main` déclenche automatiquement un nouveau déploiement de production, et chaque autre branche un déploiement de prévisualisation.
+
+## Sécurité
+
+`vercel.json` ajoute les en-têtes de protection, dont une politique de contenu stricte : seuls les fichiers du site sont chargés et aucun script n'est écrit dans la page. Ajouter un service externe (police, statistiques, vidéo, formulaire…) demande d'abord de l'autoriser dans `vercel.json`.
