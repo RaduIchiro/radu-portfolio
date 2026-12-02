@@ -44,9 +44,12 @@
   place-items: center;
   width: 100%;
   aspect-ratio: 1 / 1.05;
-  border-radius: 22px;
-  background: var(--surface2);
-  border: 1px solid var(--line);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shine), var(--glass-shadow);
+  border-radius: 28px;
   animation: float 6s ease-in-out infinite;
   animation-delay: calc(var(--i) * -1.5s);
 }

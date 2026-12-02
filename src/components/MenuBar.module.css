@@ -8,10 +8,11 @@
   gap: 12px;
   height: var(--menubar-h);
   padding: 0 max(2vw, 12px);
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  -webkit-backdrop-filter: saturate(1.6) blur(14px);
-  backdrop-filter: saturate(1.6) blur(14px);
-  border-bottom: 1px solid var(--line);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shine);
   font-size: 13px;
 }
 
@@ -63,7 +64,7 @@
   height: 24px;
   padding: 0 6px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 999px;
   background: transparent;
   color: var(--ink);
   font: 500 12.5px "Poppins", sans-serif;
@@ -71,7 +72,8 @@
 }
 
 .tool:hover {
-  background: var(--line);
+  background: var(--glass-hover);
+  box-shadow: var(--glass-shine);
 }
 
 .clock {

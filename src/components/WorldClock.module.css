@@ -1,10 +1,12 @@
 .widget {
   width: min(380px, 86vw);
   padding: 18px 20px 16px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  box-shadow: var(--shadow);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shine), var(--glass-shadow);
+  border-radius: 26px;
 }
 
 .top {
@@ -36,8 +38,9 @@
   align-items: center;
   gap: 4px;
   padding: 10px 6px 9px;
-  border-radius: 14px;
-  background: var(--surface2);
+  border-radius: 16px;
+  background: var(--glass-inner);
+  box-shadow: var(--glass-shine);
   transition: background-color 0.2s;
 }
 

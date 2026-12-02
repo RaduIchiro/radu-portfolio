@@ -2,7 +2,7 @@
 
 **Site en ligne : https://radu-portfolio-dusky.vercel.app**
 
-Site portfolio personnel d'une seule page, en anglais et en français. Il partage le style « bureau du trader » de mon [portefeuille long terme](https://radu-investments.vercel.app) : un écran d'ordinateur clair (barre de menu, dossiers, dock, fenêtres, texte sélectionné) avec des objets en papier posés dessus (post-it, feuille, surligneurs).
+Site portfolio personnel d'une seule page, en anglais et en français. Il partage le style « bureau du trader » de mon [portefeuille long terme](https://radu-investments.vercel.app), en version « verre liquide » façon macOS (panneaux translucides et floutés sur un fond d'écran doux, boutons de fenêtre rouge, jaune, vert) : un écran d'ordinateur (barre de menu, dossiers, dock, fenêtres, texte sélectionné) avec des objets en papier posés dessus (post-it, feuille, surligneurs).
 
 **Stack :** React 18 · TypeScript (strict, `noUncheckedIndexedAccess`) · Vite 6 · CSS Modules · polices auto-hébergées (Poppins, IBM Plex Mono). Globe dessiné à la main en canvas, objets en SVG, sans bibliothèque.
 

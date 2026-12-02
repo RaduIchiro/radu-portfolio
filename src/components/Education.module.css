@@ -31,9 +31,10 @@
 .step {
   position: relative;
   padding: 16px 18px 15px;
-  border-radius: 14px;
-  background: var(--surface2);
-  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--glass-inner);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shine);
   transition: background-color 0.35s, border-color 0.35s;
 }
 

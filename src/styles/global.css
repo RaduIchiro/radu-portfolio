@@ -1,5 +1,6 @@
-/* "Trader's desktop": a light computer desktop (windows, folders, dock, text selection)
-   with paper objects on it (receipt, post-its, highlighters). Poppins + IBM Plex Mono for figures. */
+/* "Trader's desktop": a computer desktop (windows, folders, dock, text selection) with paper
+   objects on it (post-its, paper, highlighters). Poppins + IBM Plex Mono for figures.
+   Portfolio variant: "liquid glass" — translucent, blurred panels over a soft wallpaper. */
 :root {
   --bg: #f3f3f1;
   --surface: #ffffff;
@@ -25,6 +26,20 @@
   --hl-lilac: #dcd4ff;
   --hl-blue: #cbe4ff;
   --hl-ink: #1f1f24;
+  /* wallpaper and liquid glass */
+  --wall-base: #eef0f6;
+  --wall: radial-gradient(60% 55% at 8% 4%, rgba(120, 170, 255, 0.55), transparent 70%),
+    radial-gradient(50% 50% at 95% 10%, rgba(196, 176, 255, 0.55), transparent 70%),
+    radial-gradient(55% 50% at 0% 100%, rgba(255, 186, 214, 0.5), transparent 70%),
+    radial-gradient(55% 55% at 100% 95%, rgba(150, 230, 205, 0.5), transparent 70%);
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-strong: rgba(255, 255, 255, 0.74);
+  --glass-inner: rgba(255, 255, 255, 0.5);
+  --glass-hover: rgba(255, 255, 255, 0.8);
+  --glass-edge: rgba(255, 255, 255, 0.8);
+  --glass-blur: saturate(1.8) blur(28px);
+  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+  --glass-shadow: 0 1px 2px rgba(20, 30, 70, 0.06), 0 18px 48px rgba(30, 45, 110, 0.14);
   --menubar-h: 32px;
   --dock-h: 76px;
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -49,6 +64,18 @@
   --paper: #f4f1e8;
   --paper-ink: #2a2a2e;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 36px rgba(0, 0, 0, 0.45);
+  --wall-base: #0e0f15;
+  --wall: radial-gradient(60% 55% at 8% 4%, rgba(46, 92, 210, 0.42), transparent 70%),
+    radial-gradient(50% 50% at 95% 10%, rgba(110, 70, 200, 0.38), transparent 70%),
+    radial-gradient(55% 50% at 0% 100%, rgba(170, 50, 120, 0.3), transparent 70%),
+    radial-gradient(55% 55% at 100% 95%, rgba(20, 130, 120, 0.32), transparent 70%);
+  --glass: rgba(40, 40, 50, 0.5);
+  --glass-strong: rgba(28, 28, 36, 0.7);
+  --glass-inner: rgba(255, 255, 255, 0.06);
+  --glass-hover: rgba(255, 255, 255, 0.12);
+  --glass-edge: rgba(255, 255, 255, 0.14);
+  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 20px 50px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
 }
 
@@ -68,11 +95,36 @@ html {
 body {
   margin: 0;
   padding-bottom: calc(var(--dock-h) + 24px);
-  background: var(--bg);
+  background: var(--wall-base);
   color: var(--ink);
   font: 400 16px/1.6 "Poppins", system-ui, sans-serif;
   overflow-x: clip;
   transition: background-color 0.4s, color 0.4s;
+}
+
+/* the desktop wallpaper: fixed behind everything, so the glass panels have colour to blur */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--wall), var(--wall-base);
+  pointer-events: none;
+}
+
+/* liquid glass panel: translucent, blurred, with a bright edge and a soft light on its top rim */
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shine), var(--glass-shadow);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --glass-blur: saturate(1.6) blur(18px);
+  }
 }
 
 a {
