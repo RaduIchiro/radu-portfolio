@@ -9,15 +9,28 @@ import styles from "./Tour.module.css";
 type Pt = { x: number; y: number };
 
 /*
- * The loop, in ms. A Mac mouse clicks the plane parked in the widget and it takes off. It flies an
- * arc to each postcard, leaving a dotted trail like an airliner's flight map. On the way the mouse
- * right-clicks it and picks "Paris" in a menu. After landing in Nagoya the mouse clicks it to show
- * the route, then drags it back to Bucharest, and the loop starts again.
+ * The loop, in ms. A Mac mouse clicks the plane parked in the widget and it takes off. It flies a
+ * curve to the middle of each postcard, stops there for a second, then goes on, leaving a dotted
+ * trail that fades behind it like on an airliner's flight map. On the way the mouse right-clicks
+ * it and picks "Paris" in a menu. After landing in Nagoya the mouse clicks it to show the route,
+ * then drags it back to Bucharest, and the loop starts again.
  */
 const TAKEOFF = 1800;
-const FLIGHT = 16000;
-const LAND = TAKEOFF + FLIGHT;
-const MENU_AT = TAKEOFF + FLIGHT * 0.24;
+/* time in the air for each leg: widget → Bucharest → Paris → Nagoya → widget */
+const LEGS = [3600, 3800, 4000, 3400];
+/* stop over each postcard */
+const DWELL = 1000;
+const PLAN = (() => {
+  let t = TAKEOFF;
+  return LEGS.map((dur, i) => {
+    const leg = { from: t, to: t + dur };
+    t += dur + (i < LEGS.length - 1 ? DWELL : 0);
+    return leg;
+  });
+})();
+const LAND = PLAN[PLAN.length - 1]!.to;
+/* the right-click happens in the middle of the Bucharest → Paris leg */
+const MENU_AT = PLAN[1]!.from + 800;
 const TIP_AT = LAND + 300;
 const DRAG_AT = LAND + 3400;
 const TOTAL = DRAG_AT + 3600;
@@ -25,47 +38,51 @@ const TOTAL = DRAG_AT + 3600;
 const SPOTS = ["tl", "tr", "bl"] as const;
 const TILT = [-4, 3, 3];
 const MENU_ROW = 26;
+/* the trail: pieces of what was flown in the last 2.6 s, each one fainter than the one before */
+const TRAIL_PIECES = 10;
+const TRAIL_STEP = 260;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (u: number) => {
   const v = clamp(u);
   return v * v * (3 - 2 * v);
 };
-/* speed profile: gentle acceleration and braking (14 % each), steady speed in between */
-const ACC = 0.14;
+/* each leg starts and ends at rest: gentle acceleration and braking, steady speed in between */
+const ACC = 0.28;
 const VMAX = 1 / (1 - ACC);
-const travel = (u: number) => (u < ACC ? (VMAX * u * u) / (2 * ACC) : u > 1 - ACC ? 1 - (VMAX * (1 - u) * (1 - u)) / (2 * ACC) : VMAX * (u - ACC / 2));
+const travel = (u: number) => {
+  const v = clamp(u);
+  return v < ACC ? (VMAX * v * v) / (2 * ACC) : v > 1 - ACC ? 1 - (VMAX * (1 - v) * (1 - v)) / (2 * ACC) : VMAX * (v - ACC / 2);
+};
 const lerp = (a: Pt, b: Pt, u: number): Pt => ({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u });
 
 /**
- * The flight: one arc per leg, bowing upwards like a route on a flight map, joined smoothly at each
- * stop. Sampled so the plane moves at an even speed and the trail can be drawn behind it.
+ * The flight: one strong curve per leg, bending towards the middle of the screen, kept inside the
+ * screen. Sampled so the plane moves at an even speed and the trail can be drawn behind it.
  */
-function buildFlight(points: Pt[]) {
-  const first = points[0] ?? { x: 0, y: 0 };
-  const last = points[points.length - 1] ?? first;
-  const ext = [{ x: first.x + 30, y: first.y + 240 }, ...points, { x: last.x + 30, y: last.y + 200 }];
+function buildFlight(points: Pt[], size: { w: number; h: number }) {
   const xs: number[] = [];
   const ys: number[] = [];
-  const STEPS = 100;
-  for (let i = 1; i < ext.length - 2; i++) {
-    const p0 = ext[i - 1]!,
-      p1 = ext[i]!,
-      p2 = ext[i + 1]!,
-      p3 = ext[i + 2]!;
-    const dx = p2.x - p1.x,
-      dy = p2.y - p1.y;
+  const STEPS = 120;
+  const keep = (p: Pt): Pt => ({ x: clamp(p.x, 40, size.w - 40), y: clamp(p.y, 70, size.h - 110) });
+  for (let i = 0; i < points.length - 1; i++) {
+    const p1 = points[i]!;
+    const p2 = points[i + 1]!;
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
     const chord = Math.hypot(dx, dy) || 1;
-    /* the arc bows towards the top of the screen */
-    let nx = -dy / chord,
-      ny = dx / chord;
-    if (ny > 0) ((nx = -nx), (ny = -ny));
-    const bow = Math.min(chord * 0.14, 80);
-    const c1 = { x: p1.x + (p2.x - p0.x) / 9 + nx * bow, y: p1.y + (p2.y - p0.y) / 9 + ny * bow };
-    const c2 = { x: p2.x - (p3.x - p1.x) / 9 + nx * bow, y: p2.y - (p3.y - p1.y) / 9 + ny * bow };
-    for (let s = i === 1 ? 0 : 1; s <= STEPS; s++) {
-      const u = s / STEPS,
-        v = 1 - u;
+    let nx = -dy / chord;
+    let ny = dx / chord;
+    /* bend towards the middle of the screen, or upwards when the leg already crosses it */
+    const mid = { x: (p1.x + p2.x) / 2 - size.w / 2, y: (p1.y + p2.y) / 2 - size.h / 2 };
+    const side = mid.x * nx + mid.y * ny;
+    if (Math.abs(side) < chord * 0.08 ? ny > 0 : side > 0) ((nx = -nx), (ny = -ny));
+    const bow = chord * 0.38;
+    const c1 = keep({ x: p1.x + dx / 3 + nx * bow, y: p1.y + dy / 3 + ny * bow });
+    const c2 = keep({ x: p1.x + (dx * 2) / 3 + nx * bow, y: p1.y + (dy * 2) / 3 + ny * bow });
+    for (let s = i === 0 ? 0 : 1; s <= STEPS; s++) {
+      const u = s / STEPS;
+      const v = 1 - u;
       xs.push(v * v * v * p1.x + 3 * v * v * u * c1.x + 3 * v * u * u * c2.x + u * u * u * p2.x);
       ys.push(v * v * v * p1.y + 3 * v * v * u * c1.y + 3 * v * u * u * c2.y + u * u * u * p2.y);
     }
@@ -73,38 +90,46 @@ function buildFlight(points: Pt[]) {
   const len = [0];
   for (let i = 1; i < xs.length; i++) len.push(len[i - 1]! + Math.hypot(xs[i]! - xs[i - 1]!, ys[i]! - ys[i - 1]!));
   const total = len[len.length - 1] ?? 1;
-  /* distance along the flight at each postcard stop */
-  const stops = points.slice(1, -1).map((_, k) => len[(k + 1) * STEPS] ?? 0);
+  /* distance along the flight at the start of each leg, and at the end */
+  const bounds = points.map((_, k) => len[k * STEPS] ?? total);
   const index = (d: number) => {
-    let lo = 0,
-      hi = len.length - 1;
+    let lo = 0;
+    let hi = len.length - 1;
     while (lo < hi - 1) {
       const mid = (lo + hi) >> 1;
       if (len[mid]! < d) lo = mid;
       else hi = mid;
     }
-    return { lo, hi, u: (d - len[lo]!) / (len[hi]! - len[lo]! || 1) };
+    return { lo, hi, u: clamp((d - len[lo]!) / (len[hi]! - len[lo]! || 1)) };
   };
   const at = (d: number) => {
     const { lo, hi, u } = index(d);
-    const a = Math.max(0, lo - 4),
-      b = Math.min(xs.length - 1, hi + 4);
+    const a = Math.max(0, lo - 3);
+    const b = Math.min(xs.length - 1, hi + 3);
     return {
       x: xs[lo]! + (xs[hi]! - xs[lo]!) * u,
       y: ys[lo]! + (ys[hi]! - ys[lo]!) * u,
       angle: (Math.atan2(ys[b]! - ys[a]!, xs[b]! - xs[a]!) * 180) / Math.PI,
     };
   };
-  /* the part already flown, as an SVG path, ending just behind the plane */
-  const trail = (d: number) => {
-    const end = Math.max(0, d - 22);
-    const { lo } = index(end);
-    let out = `M${xs[0]!.toFixed(1)} ${ys[0]!.toFixed(1)}`;
-    for (let i = 2; i <= lo; i += 2) out += `L${xs[i]!.toFixed(1)} ${ys[i]!.toFixed(1)}`;
-    const p = at(end);
-    return `${out}L${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+  /* the flown part between two distances, as an SVG path */
+  const piece = (d0: number, d1: number) => {
+    const a = at(d0);
+    const b = at(d1);
+    let out = `M${a.x.toFixed(1)} ${a.y.toFixed(1)}`;
+    for (let i = index(d0).hi; i <= index(d1).lo; i++) out += `L${xs[i]!.toFixed(1)} ${ys[i]!.toFixed(1)}`;
+    return `${out}L${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
   };
-  return { total, stops, at, trail };
+  /* where the plane is at a time of the loop; "stay" is the time spent so far at a postcard */
+  const when = (e: number) => {
+    for (let i = 0; i < PLAN.length; i++) {
+      const leg = PLAN[i]!;
+      if (e < leg.from) return { d: bounds[i]!, stay: i > 0 ? e - PLAN[i - 1]!.to : -1 };
+      if (e <= leg.to) return { d: bounds[i]! + travel((e - leg.from) / (leg.to - leg.from)) * (bounds[i + 1]! - bounds[i]!), stay: -1 };
+    }
+    return { d: total, stay: -1 };
+  };
+  return { total, at, piece, when };
 }
 
 interface Props {
@@ -123,7 +148,7 @@ export function Tour({ scope, running }: Props) {
   const { t } = usePrefs();
   const layerRef = useRef<HTMLDivElement>(null);
   const planeRef = useRef<HTMLDivElement>(null);
-  const trailRef = useRef<SVGPathElement>(null);
+  const trailRef = useRef<SVGGElement>(null);
   const mouseRef = useRef<HTMLDivElement>(null);
   const rippleRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
@@ -142,6 +167,7 @@ export function Tour({ scope, running }: Props) {
     const root = scope.current;
     if (!running || !layer || !plane || !trail || !mouse || !ripple || !tip || !menu || !root) return;
     const map = root.querySelector<SVGSVGElement>("[data-route-map]");
+    const pieces = Array.from(trail.children) as SVGPathElement[];
     let raf = 0;
     let last = performance.now();
     let flight: ReturnType<typeof buildFlight> | null = null;
@@ -155,14 +181,6 @@ export function Tour({ scope, running }: Props) {
       const r = el?.getBoundingClientRect();
       if (!r) return { x: b.width / 2, y: b.height / 2 };
       return { x: r.left + r.width / 2 - b.left, y: r.top + r.height / 2 - b.top };
-    };
-    /* the plane passes beside each postcard, on the side facing the middle of the screen */
-    const beside = (i: number): Pt => {
-      const b = box();
-      const r = cardRefs.current[i]?.getBoundingClientRect();
-      if (!r) return { x: b.width / 2, y: b.height / 2 };
-      const left = SPOTS[i] !== "tr";
-      return { x: (left ? r.right + 46 : r.left - 46) - b.left, y: r.top + r.height * 0.4 - b.top };
     };
     const parked = (i: 0 | 2) => center(map?.querySelector(`[data-at="${i}"]`));
     const rest = (p: Pt): Pt => {
@@ -192,39 +210,46 @@ export function Tour({ scope, running }: Props) {
       ripple.style.opacity = "0";
 
       /* --- the plane --- */
-      if (e >= TAKEOFF && e < LAND) {
-        if (!flight) flight = buildFlight([parked(0), beside(0), beside(1), beside(2), parked(2)]);
-        const d = travel((e - TAKEOFF) / FLIGHT) * flight.total;
+      if (e >= TAKEOFF && !flight) {
+        const b = box();
+        /* from the widget to the middle of each postcard, and back to the widget */
+        const cards = [0, 1, 2].map((i) => center(cardRefs.current[i]));
+        flight = buildFlight([parked(0), ...cards, parked(2)], { w: b.width, h: b.height });
+      }
+      if (e < TAKEOFF) flight = null;
+      if (flight && e < LAND) {
+        const { d, stay } = flight.when(e);
         const p = flight.at(d);
-        /* the nose turns smoothly instead of snapping to the curve */
-        const diff = ((((p.angle - angle) % 360) + 540) % 360) - 180;
-        angle += diff * Math.min(1, dt / 160);
+        /* the nose turns smoothly; during a stop it turns towards the next postcard */
+        const target = stay > DWELL * 0.4 ? flight.at(d + 40).angle : p.angle;
+        const diff = ((((target - angle) % 360) + 540) % 360) - 180;
+        angle += diff * Math.min(1, dt / 200);
         /* small like the widget's plane at take-off and landing, full size in the air */
         const s = 0.42 + 0.58 * smooth(Math.min(d, flight.total - d) / 260);
         place(plane, p, 1, ` rotate(${angle.toFixed(1)}deg) scale(${s.toFixed(3)})`);
         planeAt = p;
-        trail.setAttribute("d", flight.trail(d));
-        trail.style.opacity = "1";
-        /* a postcard shows as the plane comes near it, and goes when it is half-way to the next one */
-        const { stops, total } = flight;
-        stops.forEach((stop, i) => {
-          const prev = stops[i - 1] ?? 0;
-          const next = stops[i + 1] ?? total;
-          const from = stop - Math.min(420, (stop - prev) / 2);
-          const to = i === stops.length - 1 ? stop + (total - stop) * 0.6 : (stop + next) / 2;
-          cardRefs.current[i]?.toggleAttribute("data-show", d > from && d < to);
-        });
         park("");
       } else {
         angle = -60;
         plane.style.opacity = "0";
-        cardRefs.current.forEach((c) => c?.removeAttribute("data-show"));
-        /* the trail stays until the mouse picks the plane up, then fades */
-        const fade = e >= LAND ? 1 - smooth((e - DRAG_AT - 900) / 700) : 0;
-        trail.style.opacity = fade.toFixed(3);
-        if (e < TAKEOFF) flight = null;
         park(e < TAKEOFF || e >= DRAG_AT + 2400 ? "0" : e < DRAG_AT + 1000 ? "2" : "");
       }
+      /* a postcard shows a little before the plane arrives and goes a little after it leaves */
+      PLAN.slice(0, 3).forEach((leg, i) => {
+        const leave = PLAN[i + 1]!.from;
+        cardRefs.current[i]?.toggleAttribute("data-show", e > leg.to - 1300 && e < leave + 1100);
+      });
+      /* the trail: what was flown in the last moments, fading out piece by piece */
+      pieces.forEach((path, j) => {
+        if (!flight) return path.setAttribute("d", "");
+        const d1 = Math.max(0, flight.when(e - j * TRAIL_STEP).d - 22);
+        const d0 = Math.max(0, flight.when(e - (j + 1) * TRAIL_STEP).d - 22);
+        if (d1 - d0 < 0.5) return path.setAttribute("d", "");
+        path.setAttribute("d", flight.piece(d0, d1));
+        /* keeps the dots evenly spaced from one piece to the next */
+        path.style.strokeDashoffset = (d0 % 8).toFixed(2);
+        path.style.opacity = (1 - j / TRAIL_PIECES).toFixed(3);
+      });
 
       /* --- 1. the mouse clicks the parked plane: take-off --- */
       let k = e - 300;
@@ -314,9 +339,13 @@ export function Tour({ scope, running }: Props) {
           <span className={styles.city}>{t.education.cities[i]}</span>
         </div>
       ))}
-      {/* the flown part of the route, dotted, like an airliner's flight map */}
+      {/* the flown part of the route, dotted and fading, like an airliner's flight map */}
       <svg className={styles.trailLayer}>
-        <path ref={trailRef} className={styles.trail} />
+        <g ref={trailRef}>
+          {Array.from({ length: TRAIL_PIECES }, (_, j) => (
+            <path key={j} className={styles.trail} />
+          ))}
+        </g>
       </svg>
       <div ref={planeRef} className={styles.plane}>
         <svg viewBox="-10 -10 20 20">
