@@ -9,6 +9,7 @@ Site portfolio personnel d'une seule page, en anglais et en français. Il partag
 ## Fonctionnalités
 
 - Accueil façon bureau : nom en texte « sélectionné », photo dans une petite fenêtre, widget avec l'heure réelle de Bucarest, Paris et Nagoya, menu clic droit de raccourcis, dossiers vers chaque section
+- Défilement section par section sur ordinateur (molette, pavé tactile, clavier : une section par geste, arrêt pile sur la section) ; défilement normal au doigt sur téléphone
 - Navigation par un dock en bas de l'écran (agrandissement au survol, un point indique la section affichée) et barre de menu avec lien vers le portefeuille, pause, langue, thème et heure de Nagoya
 - Sommaire en quatre objets dessinés en SVG (badge, mallette, pot de surligneurs, globe de bureau) avec étiquettes au surligneur
 - Chaque section est une fenêtre : à propos (feuille de papier, faits clés surlignés), expériences (liste de fichiers dont le détail sort en post-it), compétences (étiquettes au surligneur par catégorie, sans niveau inventé), études (globe animé Bucarest → Paris → Nagoya relié aux trois étapes)

@@ -8,8 +8,10 @@ import { Hero } from "./components/Hero";
 import { MenuBar } from "./components/MenuBar";
 import { Skills } from "./components/Skills";
 import { PrefsProvider } from "./hooks/usePrefs";
+import { useSmoothScroll } from "./hooks/useSmoothScroll";
 
 export function App() {
+  useSmoothScroll();
   return (
     <PrefsProvider>
       <MenuBar />
