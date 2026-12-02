@@ -14,13 +14,15 @@ interface Options {
   /** When false, the canvas is drawn once and the loop stops. */
   animate: boolean;
   maxDpr?: number;
+  /** Change this value to redraw at once (e.g. new colours or labels while paused). */
+  version?: string;
 }
 
 /**
  * Runs `draw` on every animation frame while the canvas is on screen and `animate` is true.
  * Sizing is handled with a ResizeObserver, so `draw` never reads layout.
  */
-export function useCanvasLoop(canvasRef: RefObject<HTMLCanvasElement>, draw: (frame: CanvasFrame) => void, { animate, maxDpr = 2 }: Options): void {
+export function useCanvasLoop(canvasRef: RefObject<HTMLCanvasElement>, draw: (frame: CanvasFrame) => void, { animate, maxDpr = 2, version = "" }: Options): void {
   const drawRef = useRef(draw);
   drawRef.current = draw;
 
@@ -85,5 +87,5 @@ export function useCanvasLoop(canvasRef: RefObject<HTMLCanvasElement>, draw: (fr
       ro.disconnect();
       io?.disconnect();
     };
-  }, [canvasRef, animate, maxDpr]);
+  }, [canvasRef, animate, maxDpr, version]);
 }

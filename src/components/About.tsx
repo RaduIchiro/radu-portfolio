@@ -1,34 +1,29 @@
 import { usePrefs } from "../hooks/usePrefs";
-import { DecoDivider } from "./DecoDivider";
-import { Reveal } from "./Reveal";
-import { SectionHeading } from "./SectionHeading";
+import { Window } from "./Window";
 import styles from "./About.module.css";
 
+/** About: a text document, the long version on a sheet of paper, key facts highlighted. */
 export function About() {
   const { t } = usePrefs();
   return (
-    <section className="band" id="about">
-      <DecoDivider />
-      <div className="wrap">
-        <SectionHeading kicker={t.about.kicker} title={t.about.title} align="left" />
-        <div className={styles.grid}>
-          <Reveal as="p" className={styles.big}>
-            {t.about.short}
-          </Reveal>
-          <Reveal>
-            {t.about.long.map((p) => (
-              <p key={p} className={styles.p}>
-                {p}
-              </p>
+    <Window id="about" file={t.about.file} title={t.about.title}>
+      <div className={styles.grid}>
+        <div>
+          <p className={styles.short}>{t.about.short}</p>
+          <ul className={styles.facts}>
+            {t.about.facts.map((f) => (
+              <li key={f.text} className={`hl hl-${f.ink}`}>
+                {f.text}
+              </li>
             ))}
-            <ul className={styles.facts}>
-              {t.about.facts.map((f) => (
-                <li key={f}>{f}</li>
-              ))}
-            </ul>
-          </Reveal>
+          </ul>
+        </div>
+        <div className={styles.paper}>
+          {t.about.long.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
         </div>
       </div>
-    </section>
+    </Window>
   );
 }

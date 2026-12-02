@@ -5,7 +5,7 @@ import { storage } from "../lib/storage";
 interface Prefs {
   lang: Lang;
   theme: Theme;
-  /** User paused the decorative animations. */
+  /** User paused the looping animations. */
   paused: boolean;
   t: Copy;
   toggleLang: () => void;
@@ -33,7 +33,10 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     storage.set("theme", theme);
   }, [theme]);
 
-  useEffect(() => storage.set("paused", paused ? "1" : "0"), [paused]);
+  useEffect(() => {
+    document.documentElement.dataset.paused = paused ? "true" : "false";
+    storage.set("paused", paused ? "1" : "0");
+  }, [paused]);
 
   const toggleLang = useCallback(() => setLang((l) => (l === "en" ? "fr" : "en")), []);
   const toggleTheme = useCallback(() => setTheme((t) => (t === "dark" ? "light" : "dark")), []);

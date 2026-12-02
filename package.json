@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Personal portfolio of Radu Ichiro Serban Nakamura — speakeasy Art déco single-page site.",
+  "description": "Personal portfolio of Radu Ichiro Serban Nakamura — single-page site in the trader's desk style.",
   "homepage": "https://radu-portfolio-dusky.vercel.app",
   "scripts": {
     "dev": "vite",
@@ -12,8 +12,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/josefin-sans": "^5.3.0",
-    "@fontsource/limelight": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/poppins": "^5.3.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

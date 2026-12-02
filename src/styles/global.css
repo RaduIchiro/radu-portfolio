@@ -1,29 +1,55 @@
-/* Speakeasy Art déco — black, gold, cream, a touch of bordeaux. Limelight + Josefin Sans. */
+/* "Trader's desktop": a light computer desktop (windows, folders, dock, text selection)
+   with paper objects on it (receipt, post-its, highlighters). Poppins + IBM Plex Mono for figures. */
 :root {
-  --bg: #121110;
-  --bg2: #1a1816;
-  --ink: #efe6d2;
-  --gold: #c9a24a;
-  --gold2: #e4c77a;
-  --muted: #a89e8a;
-  --red: #6e1423;
-  --card: #efe6d2;
-  --card-ink: #1a1816;
-  --line: rgba(201, 162, 74, 0.35);
-  --header-h: 64px;
-  color-scheme: dark;
+  --bg: #f3f3f1;
+  --surface: #ffffff;
+  --surface2: #f7f7f5;
+  --ink: #1b1b1f;
+  --muted: #64646c;
+  --line: rgba(27, 27, 31, 0.1);
+  --line2: rgba(27, 27, 31, 0.18);
+  --accent: #2f6feb;
+  --select: #cfe1ff;
+  --handle: #2f6feb;
+  --index: #8a8a92;
+  --up: #23854a;
+  --down: #c4503a;
+  --grid: rgba(27, 27, 31, 0.06);
+  --paper: #fffdf8;
+  --paper-ink: #2a2a2e;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 12px 32px rgba(0, 0, 0, 0.08);
+  /* highlighters and post-its keep dark text in both themes */
+  --hl-yellow: #ffe680;
+  --hl-green: #c9efa6;
+  --hl-pink: #ffc8de;
+  --hl-lilac: #dcd4ff;
+  --hl-blue: #cbe4ff;
+  --hl-ink: #1f1f24;
+  --menubar-h: 32px;
+  --dock-h: 76px;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
 }
 
-:root[data-theme="light"] {
-  --bg: #efe6d2;
-  --bg2: #e6dac1;
-  --ink: #1a1816;
-  --gold: #8c6a1e;
-  --gold2: #a9822c;
-  --muted: #6b6253;
-  --card: #fbf6ea;
-  --line: rgba(140, 106, 30, 0.4);
-  color-scheme: light;
+:root[data-theme="dark"] {
+  --bg: #141416;
+  --surface: #1f1f23;
+  --surface2: #26262b;
+  --ink: #f2f2f0;
+  --muted: #a3a3ab;
+  --line: rgba(255, 255, 255, 0.1);
+  --line2: rgba(255, 255, 255, 0.18);
+  --accent: #6b9cff;
+  --select: rgba(70, 125, 240, 0.42);
+  --handle: #6b9cff;
+  --index: #9a9aa3;
+  --up: #6cc58c;
+  --down: #f08a72;
+  --grid: rgba(255, 255, 255, 0.07);
+  --paper: #f4f1e8;
+  --paper-ink: #2a2a2e;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 36px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
 }
 
 *,
@@ -33,19 +59,18 @@
   min-width: 0;
 }
 
-/* scrolling and section settling are driven by Lenis (hooks/useSmoothScroll.ts);
-   CSS snapping is deliberately not used, as it fights a smoothed scroll */
 html {
   overflow-x: clip;
-  scroll-padding-top: var(--header-h);
-  overscroll-behavior-y: none;
+  scroll-padding-top: calc(var(--menubar-h) + 16px);
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
+  padding-bottom: calc(var(--dock-h) + 24px);
   background: var(--bg);
   color: var(--ink);
-  font: 400 18px/1.6 "Josefin Sans", system-ui, sans-serif;
+  font: 400 16px/1.6 "Poppins", system-ui, sans-serif;
   overflow-x: clip;
   transition: background-color 0.4s, color 0.4s;
 }
@@ -57,114 +82,138 @@ a {
 h1,
 h2,
 h3 {
-  font-family: "Limelight", Georgia, serif;
-  font-weight: 400;
   margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
 :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
+  border-radius: 4px;
 }
 
-/* 7. very faint Art déco fan pattern behind everything (static fixed layer, no repaint on scroll) */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: var(--gold);
-  opacity: 0.045;
-  -webkit-mask: url("/deco-pattern.svg") 0 0 / 80px 80px repeat;
-  mask: url("/deco-pattern.svg") 0 0 / 80px 80px repeat;
-}
-
-:root[data-theme="light"] body::before {
-  opacity: 0.03;
+::selection {
+  background: var(--select);
 }
 
 main,
 footer {
   position: relative;
-  z-index: 1;
 }
 
 .wrap {
-  max-width: 1160px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 0 max(5vw, 18px);
+  padding: 0 max(4vw, 16px);
 }
 
 .band {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: calc(100svh - var(--header-h));
-  padding: clamp(56px, 6vw, 84px) 0 clamp(40px, 5vw, 64px);
+  padding: clamp(40px, 6vw, 80px) 0;
 }
 
-.band > .wrap {
-  width: 100%;
+/* every figure: monospaced, aligned digits */
+.num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: 0;
 }
 
-/* 7. a faint gold halo behind each section */
-.band::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(60% 50% at 50% 40%, color-mix(in srgb, var(--gold) 7%, transparent), transparent 70%);
+.up {
+  color: var(--up);
 }
 
-.eyebrow {
-  color: var(--gold);
-  font-size: 14px;
-  letter-spacing: 0.28em;
-  font-weight: 400;
+.down {
+  color: var(--down);
 }
 
-.btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 24px;
-  text-decoration: none;
-  font: 400 15px "Josefin Sans", sans-serif;
-  letter-spacing: 0.14em;
-  border: 1px solid var(--gold);
-  background: transparent;
-  color: var(--gold);
-  cursor: pointer;
-  transition: color 0.3s, background-color 0.3s, border-color 0.3s;
+.note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
 }
 
-.btn-primary {
-  background: var(--gold);
-  color: var(--bg);
+/* highlighter label, like a marker stroke behind a word */
+.hl {
+  display: inline-block;
+  padding: 0 0.35em;
+  border-radius: 4px;
+  color: var(--hl-ink);
+  font-weight: 500;
 }
 
-.btn:hover {
-  background: var(--gold2);
-  border-color: var(--gold2);
-  color: var(--bg);
+.hl-yellow {
+  background: var(--hl-yellow);
 }
 
-.cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+.hl-green {
+  background: var(--hl-green);
+}
+
+.hl-pink {
+  background: var(--hl-pink);
+}
+
+.hl-lilac {
+  background: var(--hl-lilac);
+}
+
+.hl-blue {
+  background: var(--hl-blue);
+}
+
+/* looping animations: they only run while their block is on screen (.live, set with an
+   IntersectionObserver) and never when the visitor pressed pause. Transform and opacity only. */
+.loop {
+  animation-play-state: paused !important;
+}
+
+.live .loop,
+.loop.live {
+  animation-play-state: running !important;
+}
+
+:root[data-paused="true"] .loop {
+  animation-play-state: paused !important;
+}
+
+/* calculator of the table of contents: blinking cursor and a key being pressed */
+.calc-blink {
+  animation: calcBlink 1.1s steps(1) infinite;
+}
+
+.calc-key {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: calcKey 2.4s ease-in-out infinite;
+}
+
+@keyframes calcBlink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes calcKey {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  78% {
+    transform: scale(0.8);
+    opacity: 0.75;
+  }
 }
 
 /* scroll reveal (see components/Reveal.tsx) */
 .reveal {
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.8s, transform 0.8s;
+  transform: translateY(18px) scale(0.985);
+  transition: opacity 0.7s, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .reveal.is-in {
@@ -182,6 +231,10 @@ footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {

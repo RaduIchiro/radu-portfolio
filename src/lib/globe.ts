@@ -26,8 +26,7 @@ const BUCKETS = 6;
 const POINTS: Vec3[] = CITIES.map(([lat, lon]) => vec(lat, lon));
 const point = (i: number): Vec3 => POINTS[i] ?? [0, 0, 1];
 
-/* engraved lines of the armillary sphere, as unit-sphere polylines, computed once */
-const OBLIQUITY = rad(23.4);
+/* graticule of the globe, as unit-sphere polylines, computed once */
 const circleAtLat = (lat: number, step = 5): Vec3[] => {
   const out: Vec3[] = [];
   for (let lon = -180; lon <= 180; lon += step) out.push(vec(lat, lon));
@@ -40,18 +39,7 @@ for (let lon = -180; lon < 180; lon += 30) {
   MERIDIANS.push(line);
 }
 const EQUATOR = circleAtLat(0);
-const MINOR_CIRCLES = [circleAtLat(23.4), circleAtLat(-23.4), circleAtLat(66.6, 8), circleAtLat(-66.6, 8)];
-/* ecliptic band: the equator tilted by the Earth's obliquity, drawn as two close rings with ticks */
-const eclipticPoint = (t: number, r: number): Vec3 => [Math.sin(t) * r, -Math.cos(t) * Math.sin(OBLIQUITY) * r, Math.cos(t) * Math.cos(OBLIQUITY) * r];
-const ECLIPTIC_OUTER: Vec3[] = [];
-const ECLIPTIC_INNER: Vec3[] = [];
-const ECLIPTIC_TICKS: [Vec3, Vec3][] = [];
-for (let i = 0; i <= 72; i++) {
-  const t = (i / 72) * Math.PI * 2;
-  ECLIPTIC_OUTER.push(eclipticPoint(t, 1.06));
-  ECLIPTIC_INNER.push(eclipticPoint(t, 1.0));
-  if (i % 2 === 0 && i < 72) ECLIPTIC_TICKS.push([eclipticPoint(t, 1.0), eclipticPoint(t, i % 6 === 0 ? 1.06 : 1.03)]);
-}
+const PARALLELS = [-60, -30, 30, 60].map((lat) => circleAtLat(lat));
 
 /* raised flight arcs */
 const ARCS: Vec3[][] = [0, 1].map((leg) =>
@@ -81,13 +69,31 @@ function tripState(t: number): TripState {
 }
 
 export interface GlobeColors {
-  gold: string;
+  /** Sphere fill */
+  sphere: string;
+  /** Outline and graticule */
   ink: string;
+  line: string;
+  accent: string;
+  /** City labels: highlighter stroke and its text */
+  label: string;
+  labelInk: string;
+}
+
+/** Rounded rectangle path (the highlighter stroke behind a city name). */
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
 }
 
 /**
- * Golden wireframe globe; a light travels Bucharest → Paris → Nagoya while the camera follows.
- * Returns a draw function for useCanvasLoop and reports the city currently "lit".
+ * Fine-line globe; a dot travels Bucharest → Paris → Nagoya while the camera follows.
+ * Returns a draw function for useCanvasLoop and reports the city currently reached.
  */
 export function createGlobe(onCity: (city: CityIndex | null) => void) {
   let elapsed = 0;
@@ -109,10 +115,9 @@ export function createGlobe(onCity: (city: CityIndex | null) => void) {
     const cR = Math.cos(rot);
     const sR = Math.sin(rot);
 
-    /* sphere sits a little high to leave room for its stand */
-    const R = Math.min(w, h) * 0.3;
+    const R = Math.min(w, h) * 0.4;
     const cx = w / 2;
-    const cy = h * 0.43;
+    const cy = h / 2;
     const project = (v: Vec3, out: Vec3): Vec3 => {
       const x = v[0] * cR + v[2] * sR;
       const z0 = -v[0] * sR + v[2] * cR;
@@ -121,102 +126,19 @@ export function createGlobe(onCity: (city: CityIndex | null) => void) {
       out[2] = v[1] * SIN_T + z0 * COS_T;
       return out;
     };
-    const gold = colors.gold;
 
     ctx.clearRect(0, 0, w, h);
     ctx.lineCap = "round";
-    ctx.strokeStyle = gold;
-    ctx.fillStyle = gold;
+    ctx.lineJoin = "round";
 
-    /* ----- stand (fixed): cradle, stem and stepped Art déco base ----- */
-    const ringR = R * 1.2;
-    ctx.globalAlpha = 0.9;
-    ctx.lineWidth = 1.4;
+    /* sphere */
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = colors.sphere;
     ctx.beginPath();
-    ctx.moveTo(cx, cy + ringR);
-    ctx.lineTo(cx, cy + ringR + R * 0.32);
-    ctx.stroke();
-    const baseY = cy + ringR + R * 0.32;
-    const steps = [0.22, 0.38, 0.56];
-    steps.forEach((s, i) => {
-      const y = baseY + i * R * 0.08;
-      ctx.beginPath();
-      ctx.moveTo(cx - R * s, y);
-      ctx.lineTo(cx + R * s, y);
-      ctx.stroke();
-    });
-    ctx.globalAlpha = 0.5;
-    ctx.lineWidth = 1;
-    for (let i = 1; i <= 3; i++) {
-      ctx.beginPath();
-      ctx.arc(cx, baseY, R * 0.06 * i + R * 0.04, Math.PI, 0);
-      ctx.stroke();
-    }
-
-    /* ----- horizon ring (fixed), back half: drawn before the sphere ----- */
-    const hrx = ringR;
-    const hry = ringR * SIN_T * 0.9;
-    const band = R * 0.06;
-    const horizon = (from: number, to: number, alpha: number) => {
-      ctx.globalAlpha = alpha;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, hrx, hry, 0, from, to);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, hrx - band, hry - band * SIN_T, 0, from, to);
-      ctx.stroke();
-    };
-    horizon(Math.PI, Math.PI * 2, 0.35);
-
-    /* ----- meridian ring (fixed, upright): double ring with degree ticks ----- */
-    ctx.globalAlpha = 0.85;
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.lineWidth = 0.9;
-    ctx.beginPath();
-    ctx.arc(cx, cy, ringR - band, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.globalAlpha = 0.6;
-    ctx.beginPath();
-    for (let i = 0; i < 72; i++) {
-      const t = (i / 72) * Math.PI * 2;
-      const inner = ringR - (i % 6 === 0 ? band : band * 0.5);
-      ctx.moveTo(cx + Math.cos(t) * inner, cy + Math.sin(t) * inner);
-      ctx.lineTo(cx + Math.cos(t) * ringR, cy + Math.sin(t) * ringR);
-    }
-    ctx.stroke();
-
-    /* ----- polar axis (fixed): rod with knobs ----- */
-    const north = project([0, 1.32, 0], [0, 0, 0]);
-    const south = project([0, -1.32, 0], [0, 0, 0]);
-    ctx.globalAlpha = 0.8;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(north[0], north[1]);
-    ctx.lineTo(south[0], south[1]);
-    ctx.stroke();
-    [north, south].forEach(([x, y]) => {
-      ctx.beginPath();
-      ctx.arc(x, y, 3, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    /* ----- small brass earth at the centre ----- */
-    const earthR = R * 0.16;
-    const eg = ctx.createRadialGradient(cx - earthR * 0.35, cy - earthR * 0.4, earthR * 0.1, cx, cy, earthR);
-    eg.addColorStop(0, "#F3DC9A");
-    eg.addColorStop(1, gold);
-    ctx.globalAlpha = 0.85;
-    ctx.fillStyle = eg;
-    ctx.beginPath();
-    ctx.arc(cx, cy, earthR, 0, Math.PI * 2);
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = gold;
 
-    /* ----- rotating engraved rings, batched by depth into a few strokes ----- */
+    /* graticule, batched by depth into a few strokes: the far side fades */
     lineBatches.clear();
     const p0: Vec3 = [0, 0, 0];
     const p1: Vec3 = [0, 0, 0];
@@ -242,16 +164,13 @@ export function createGlobe(onCity: (city: CityIndex | null) => void) {
         p0[2] = p1[2];
       }
     };
-    MERIDIANS.forEach((m) => addLine(m, 0.5));
-    MINOR_CIRCLES.forEach((c) => addLine(c, 0.6));
-    addLine(EQUATOR, 1.4);
-    addLine(ECLIPTIC_OUTER, 1.4);
-    addLine(ECLIPTIC_INNER, 1.1);
-    ECLIPTIC_TICKS.forEach(([a1, a2]) => addLine([a1, a2], 0.8));
-    /* one stroke per (depth, line weight) pair */
+    MERIDIANS.forEach((m) => addLine(m, 0.8));
+    PARALLELS.forEach((c) => addLine(c, 0.8));
+    addLine(EQUATOR, 1.2);
+    ctx.strokeStyle = colors.line;
     lineBatches.forEach((b, key) => {
       const bi = Math.floor(key / 100);
-      ctx.globalAlpha = bi === 0 ? 0.12 : 0.25 + 0.6 * (bi / (BUCKETS - 1));
+      ctx.globalAlpha = bi === 0 ? 0.35 : 0.55 + 0.45 * (bi / (BUCKETS - 1));
       ctx.lineWidth = (key % 100) / 10;
       ctx.beginPath();
       for (let j = 0; j < b.length; j += 4) {
@@ -261,86 +180,110 @@ export function createGlobe(onCity: (city: CityIndex | null) => void) {
       ctx.stroke();
     });
 
-    /* ----- horizon ring, front half: over the sphere ----- */
-    horizon(0, Math.PI, 0.85);
+    /* outline */
+    ctx.globalAlpha = 0.55;
+    ctx.strokeStyle = colors.ink;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
 
-    /* flight arcs: dashed full route, solid part already flown */
+    /* flight arcs: dotted full route, solid part already flown */
+    ctx.strokeStyle = colors.accent;
     ARCS.forEach((arc, leg) => {
       const done = st.leg > leg || (st.leg === -1 && st.at > leg) ? 1 : st.leg === leg ? ease(st.progress) : 0;
+      /* the part of the route behind the globe is not drawn */
       ctx.beginPath();
-      arc.forEach((v, i) => {
+      let pen = false;
+      arc.forEach((v) => {
         project(v, a);
-        if (i) ctx.lineTo(a[0], a[1]);
-        else ctx.moveTo(a[0], a[1]);
+        const front = a[2] > -0.08;
+        if (front && pen) ctx.lineTo(a[0], a[1]);
+        else if (front) ctx.moveTo(a[0], a[1]);
+        pen = front;
       });
-      ctx.setLineDash([3, 5]);
-      ctx.lineWidth = 1;
-      ctx.globalAlpha = 0.3;
+      ctx.setLineDash([1, 5]);
+      ctx.lineWidth = 1.6;
+      ctx.globalAlpha = 0.7;
       ctx.stroke();
       ctx.setLineDash([]);
       if (done > 0) {
         const n = Math.round(60 * done);
         ctx.beginPath();
+        let on = false;
         for (let i = 0; i <= n; i++) {
           const v = arc[i];
           if (!v) continue;
           project(v, a);
-          if (i) ctx.lineTo(a[0], a[1]);
-          else ctx.moveTo(a[0], a[1]);
+          const front = a[2] > -0.08;
+          if (front && on) ctx.lineTo(a[0], a[1]);
+          else if (front) ctx.moveTo(a[0], a[1]);
+          on = front;
         }
         ctx.lineWidth = 2.2;
-        ctx.globalAlpha = 0.95;
+        ctx.globalAlpha = 1;
         ctx.stroke();
       }
     });
 
-    /* cities and labels */
-    ctx.font = '400 13px "Josefin Sans", sans-serif';
+    /* cities, each name on a highlighter stroke */
+    ctx.font = '500 12.5px "Poppins", sans-serif';
+    ctx.textBaseline = "middle";
     POINTS.forEach((v, i) => {
       project(v, a);
       const [x, y, z] = a;
       if (z < -0.05) return;
       const active = st.leg === -1 && st.at === i;
       ctx.globalAlpha = 1;
-      ctx.fillStyle = colors.gold;
+      ctx.fillStyle = colors.accent;
       ctx.beginPath();
-      ctx.arc(x, y, active ? 4.5 : 3.2, 0, Math.PI * 2);
+      ctx.arc(x, y, active ? 4.5 : 3.4, 0, Math.PI * 2);
       ctx.fill();
       if (active && animate) {
         const pr = (elapsed * 1.2) % 1;
         ctx.globalAlpha = 1 - pr;
-        ctx.strokeStyle = colors.gold;
+        ctx.strokeStyle = colors.accent;
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.arc(x, y, 4 + pr * 16, 0, Math.PI * 2);
         ctx.stroke();
       }
-      const label = (labels[i] ?? "").toUpperCase();
+      const label = labels[i] ?? "";
       const tw = ctx.measureText(label).width;
+      const pad = 6;
       let right = x > cx;
-      if (!right && x - 10 - tw < 2) right = true;
-      if (right && x + 10 + tw > w - 2) right = false;
-      ctx.globalAlpha = Math.min(1, 0.4 + z);
-      ctx.fillStyle = colors.ink;
-      ctx.textAlign = right ? "left" : "right";
-      ctx.fillText(label, x + (right ? 10 : -10), y - 8);
+      if (!right && x - 12 - tw - pad * 2 < 2) right = true;
+      if (right && x + 12 + tw + pad * 2 > w - 2) right = false;
+      const lx = right ? x + 10 : x - 10 - tw - pad * 2;
+      const ly = y - 22;
+      ctx.globalAlpha = Math.min(1, 0.5 + z);
+      ctx.fillStyle = colors.label;
+      roundRect(ctx, lx, ly, tw + pad * 2, 20, 4);
+      ctx.fill();
+      ctx.fillStyle = colors.labelInk;
+      ctx.textAlign = "left";
+      ctx.fillText(label, lx + pad, ly + 10.5);
     });
 
-    /* traveller with a soft glow */
+    /* traveller with a soft halo */
     if (st.leg >= 0) {
       const k = ease(st.progress);
       const hgt = 1 + 0.18 * Math.sin(Math.PI * k);
       const v = slerp(point(st.leg), point(st.leg + 1), k);
       project([v[0] * hgt, v[1] * hgt, v[2] * hgt], a);
-      ctx.globalAlpha = 0.25;
-      ctx.fillStyle = colors.gold;
+      const behind = a[2] < -0.08;
+      ctx.globalAlpha = behind ? 0.08 : 0.2;
+      ctx.fillStyle = colors.accent;
       ctx.beginPath();
-      ctx.arc(a[0], a[1], 11, 0, Math.PI * 2);
+      ctx.arc(a[0], a[1], 10, 0, Math.PI * 2);
       ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = "#FFF1C2";
+      ctx.globalAlpha = behind ? 0.35 : 1;
       ctx.beginPath();
-      ctx.arc(a[0], a[1], 4, 0, Math.PI * 2);
+      ctx.arc(a[0], a[1], 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = colors.sphere;
+      ctx.beginPath();
+      ctx.arc(a[0], a[1], 1.8, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;

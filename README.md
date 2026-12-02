@@ -2,19 +2,20 @@
 
 **Site en ligne : https://radu-portfolio-dusky.vercel.app**
 
-Site portfolio personnel d'une seule page, style speakeasy Art déco, en anglais et en français.
+Site portfolio personnel d'une seule page, en anglais et en français. Il partage le style « bureau du trader » de mon [portefeuille long terme](https://radu-investments.vercel.app) : un écran d'ordinateur clair (barre de menu, dossiers, dock, fenêtres, texte sélectionné) avec des objets en papier posés dessus (post-it, feuille, surligneurs).
 
-**Stack :** React 18 · TypeScript (strict) · Vite 6 · CSS Modules · polices auto-hébergées (Limelight, Josefin Sans).
+**Stack :** React 18 · TypeScript (strict, `noUncheckedIndexedAccess`) · Vite 6 · CSS Modules · polices auto-hébergées (Poppins, IBM Plex Mono). Globe dessiné à la main en canvas, objets en SVG, sans bibliothèque.
 
 ## Fonctionnalités
 
-- Écran d'accueil : photo dans une arche Art déco, trois horloges à l'heure réelle (Bucarest, Paris, Nagoya), reflet doré sur le nom
-- Poussière d'or animée sur toute la page (canvas)
-- Expériences présentées comme une main de cartes que l'on retourne
-- Compétences présentées comme une carte Art déco (panneaux par catégorie, style menu de speakeasy)
-- Globe doré animé (Bucarest → Paris → Nagoya) relié aux tickets d'études
-- Bouton anglais / français, thème nuit / jour, bouton pause des animations (préférences mémorisées)
-- Respecte « réduire les animations » du système ; animations prévues pour tenir 60 images par seconde
+- Accueil façon bureau : nom en texte « sélectionné », photo dans une petite fenêtre, widget avec l'heure réelle de Bucarest, Paris et Nagoya, menu clic droit de raccourcis, dossiers vers chaque section
+- Navigation par un dock en bas de l'écran (agrandissement au survol, un point indique la section affichée) et barre de menu avec lien vers le portefeuille, pause, langue, thème et heure de Nagoya
+- Sommaire en quatre objets dessinés en SVG (badge, mallette, pot de surligneurs, globe de bureau) avec étiquettes au surligneur
+- Chaque section est une fenêtre : à propos (feuille de papier, faits clés surlignés), expériences (liste de fichiers dont le détail sort en post-it), compétences (étiquettes au surligneur par catégorie, sans niveau inventé), études (globe animé Bucarest → Paris → Nagoya relié aux trois étapes)
+- Pied de page de contact : grande phrase, e-mail, LinkedIn, portefeuille et CV (si présents)
+- Curseur guide « Radu » : trois bulles d'aide (changer de langue, bouton pause, ouvrir un fichier), une seule à la fois, chacune une seule fois par visiteur
+- Bouton anglais / français, thème jour / nuit (jour par défaut), bouton pause (préférences mémorisées)
+- Animations d'entrée et petites boucles (souris de démonstration qui utilise le bureau, titre resélectionné, dossiers et objets qui flottent, icône du dock qui rebondit, globe) ; uniquement `transform` et `opacity` en dehors du canvas et du SVG ; les boucles s'arrêtent hors de l'écran, avec le bouton pause et avec « réduire les animations »
 
 ## Prérequis
 
@@ -41,10 +42,11 @@ npm run dev        # serveur local sur http://localhost:5173
 
 Tous les textes et réglages sont dans **`src/content.ts`** :
 
-- `SETTINGS` : nom, initiales, e-mail, lien LinkedIn, photo, CV, langue et thème par défaut
+- `SETTINGS` : nom, initiales, e-mail, LinkedIn, lien du portefeuille, photo, CV, langue et thème par défaut
+- `SECTION_ORDER` : ordre des sections et couleur de leur étiquette
 - `COPY.en` / `COPY.fr` : tous les textes, expériences, compétences et études, en anglais et en français
 
-Pour ajouter une photo ou des CV, placez les fichiers dans `public/` (par exemple `public/photo.jpg`) et indiquez le chemin dans `SETTINGS` (`photo: "/photo.jpg"`). Laisser une valeur vide (`""`) masque l'élément correspondant.
+Pour ajouter les CV, placez les fichiers PDF dans `public/` (par exemple `public/cv-en.pdf`) et indiquez le chemin dans `SETTINGS` (`cvEn: "/cv-en.pdf"`). Laisser une valeur vide (`""`) masque l'élément correspondant.
 
 ## Structure
 
@@ -54,24 +56,19 @@ src/
 ├── main.tsx                # point d'entrée, polices et styles globaux
 ├── content.ts              # tout le contenu éditable et ses types
 ├── components/             # une section ou un élément par fichier, chacun avec son CSS Module
-├── hooks/                  # préférences (langue, thème, pause), visibilité, media queries, boucle canvas
-├── lib/                    # rendu du globe et de la poussière d'or, utilitaires
-└── styles/global.css       # variables de thème, base, boutons
+├── hooks/                  # préférences, visibilité, section affichée, media queries, boucle canvas
+├── lib/                    # rendu du globe, file des bulles d'aide, utilitaires
+└── styles/global.css       # variables de thème (mêmes que le portefeuille), base
 public/
 ├── favicon.svg
+├── og-image.png            # image d'aperçu quand le lien est partagé (1200×630)
+├── portrait.jpg
 └── theme.js                # applique le thème enregistré avant l'affichage
 ```
 
 ## Déploiement (Vercel)
 
-Le projet est détecté automatiquement par Vercel comme projet **Vite** :
-
-- Commande de build : `npm run build`
-- Dossier de sortie : `dist`
-- Commande d'installation : `npm ci` (fixée dans `vercel.json`)
-- Aucune variable d'environnement n'est nécessaire
-
-Une fois le dépôt GitHub relié à un projet Vercel, chaque commit poussé sur `main` déclenche automatiquement un nouveau déploiement de production, et chaque autre branche un déploiement de prévisualisation.
+Le projet est détecté automatiquement par Vercel comme projet **Vite** (build `npm run build`, sortie `dist`, installation `npm ci` fixée dans `vercel.json`, aucune variable d'environnement). Chaque commit sur `main` déclenche un déploiement de production, et chaque autre branche un déploiement de prévisualisation.
 
 ## Sécurité
 

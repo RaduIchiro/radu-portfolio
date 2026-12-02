@@ -1,13 +1,16 @@
 /**
- * All editable content of the site lives in this file.
+ * All editable content of the site lives in this file, in English and French.
  * Leave an optional value as "" to hide the matching element.
  */
 
 export type Lang = "en" | "fr";
 export type Theme = "dark" | "light";
-export type Suit = "♠" | "♥" | "♦" | "♣";
 /** Index into CITIES: 0 = Bucharest, 1 = Paris, 2 = Nagoya */
 export type CityIndex = 0 | 1 | 2;
+/** Highlighter colour of a label */
+export type Ink = "yellow" | "green" | "pink" | "lilac" | "blue";
+/** Sections drawn as windows (the contact lives in the footer) */
+export type SectionId = "about" | "experience" | "skills" | "education";
 
 export interface Settings {
   name1: string;
@@ -15,6 +18,8 @@ export interface Settings {
   initials: string;
   email: string;
   linkedin: string;
+  /** The long-term investment portfolio site */
+  investmentsUrl: string;
   /** Path of a photo placed in /public, e.g. "/photo.jpg" */
   photo: string;
   /** Paths of PDF files placed in /public, e.g. "/cv-en.pdf" */
@@ -24,15 +29,15 @@ export interface Settings {
   defaultTheme: Theme;
 }
 
-export interface HandCard {
-  rank: string;
-  suit: Suit;
+export interface Experience {
+  /** File name shown in the list */
+  file: string;
   when: string;
   title: string;
   org: string;
   points: string[];
   tags: string[];
-  /** Optional link shown on the back of the card once it is turned over */
+  /** Optional link shown in the note once the file is open */
   link?: { href: string; label: string };
 }
 
@@ -43,7 +48,7 @@ export interface Skill {
 
 export interface SkillGroup {
   title: string;
-  color: string;
+  ink: Ink;
   items: Skill[];
 }
 
@@ -55,28 +60,78 @@ export interface EducationItem {
 }
 
 export interface Copy {
-  nav: { id: SectionId; label: string }[];
+  /** Section names, used by the dock, the folders and the table of contents */
+  sections: Record<SectionId, string>;
   langButton: string;
+  langLabel: string;
   themeToDark: string;
   themeToLight: string;
   pause: string;
   play: string;
-  menu: string;
-  eyebrow: string;
-  statusTitle: string;
-  statusPlace: string;
-  lede: string;
-  ctaWork: string;
-  about: { kicker: string; title: string; short: string; long: string[]; facts: string[] };
-  table: { kicker: string; title: string; intro: string; hint: string; flipAll: string; unflipAll: string; hand: HandCard[] };
-  skills: { kicker: string; title: string; groups: SkillGroup[] };
-  education: { kicker: string; title: string; cities: [string, string, string]; items: EducationItem[] };
-  contact: { kicker: string; title: string; intro: string; cvEn: string; cvFr: string };
-  links: { linkedin: string; email: string };
-  footer: string;
+  appName: string;
+  clockCity: string;
+  dockLabel: string;
+  /** Short link to the investment portfolio, in the menu bar */
+  investmentsShort: string;
+  /** Long name of the investment portfolio (dock tip, footer) */
+  investments: string;
+  contactLabel: string;
+  /** Guide cursor: short help bubbles pointing at the controls that are easy to miss */
+  hints: {
+    name: string;
+    close: string;
+    pause: { text: string; action: string };
+    files: { text: string; action: string };
+    lang: { text: string; action: string };
+  };
+  hero: {
+    role: string;
+    place: string;
+    lede: string;
+    cta: string;
+    photoFile: string;
+    widgetTitle: string;
+    widgetSub: string;
+    menu: { label: string; target: SectionId | "contact" }[];
+    menuLabel: string;
+  };
+  contents: { title: string; intro: string };
+  about: {
+    file: string;
+    title: string;
+    short: string;
+    long: string[];
+    facts: { text: string; ink: Ink }[];
+  };
+  experience: {
+    file: string;
+    title: string;
+    intro: string;
+    open: string;
+    close: string;
+    openAll: string;
+    closeAll: string;
+    items: Experience[];
+  };
+  skills: { file: string; title: string; intro: string; groups: SkillGroup[] };
+  education: {
+    file: string;
+    title: string;
+    cities: [string, string, string];
+    items: EducationItem[];
+  };
+  footer: {
+    ctaBefore: string;
+    ctaSelected: string;
+    ctaAfter: string;
+    ctaText: string;
+    email: string;
+    linkedin: string;
+    cvEn: string;
+    cvFr: string;
+    place: string;
+  };
 }
-
-export type SectionId = "about" | "table" | "skills" | "education" | "contact";
 
 export const SETTINGS: Settings = {
   name1: "Radu Ichiro",
@@ -84,11 +139,12 @@ export const SETTINGS: Settings = {
   initials: "RN",
   email: "radu.ichiro@gmail.com",
   linkedin: "https://www.linkedin.com/in/radu-ichiro-%C8%99erban-nakamura-117740278",
+  investmentsUrl: "https://radu-investments.vercel.app",
   photo: "/portrait.jpg",
   cvEn: "",
   cvFr: "",
   defaultLang: "en",
-  defaultTheme: "dark"
+  defaultTheme: "light"
 };
 
 /** Latitude / longitude of the three cities, in CityIndex order */
@@ -98,50 +154,79 @@ export const CITIES: readonly [number, number][] = [
   [35.18, 136.91]
 ];
 
-const SKILL_COLORS = { languages: "#6E1423", tools: "#1F3B2F", business: "#2B2A5C", people: "#5A3A12" } as const;
+/** Order of the sections (dock, folders, table of contents) and the ink of their label */
+export const SECTION_ORDER: { id: SectionId; ink: Ink }[] = [
+  { id: "about", ink: "pink" },
+  { id: "experience", ink: "yellow" },
+  { id: "skills", ink: "green" },
+  { id: "education", ink: "blue" }
+];
 
 export const COPY: Record<Lang, Copy> = {
   en: {
-    nav: [
-      { id: "about", label: "About" },
-      { id: "table", label: "Experience" },
-      { id: "skills", label: "Skills" },
-      { id: "education", label: "Education" },
-      { id: "contact", label: "Contact" }
-    ],
+    sections: { about: "About", experience: "Experience", skills: "Skills", education: "Education" },
     langButton: "FR",
+    langLabel: "Français",
     themeToDark: "Night",
     themeToLight: "Day",
     pause: "Pause animations",
     play: "Play animations",
-    menu: "Menu",
-    eyebrow: "◆  NAGOYA  ·  PARIS  ·  BUCHAREST  ◆",
-    statusTitle: "Global BBA student",
-    statusPlace: "NUCB · Nagoya, Japan",
-    lede: "French & Romanian citizen. Grew up between Bucharest and Paris, now studying business in Japan.",
-    ctaWork: "SEE MY HAND",
+    appName: "Radu Ichiro Serban Nakamura",
+    clockCity: "Nagoya",
+    dockLabel: "Sections",
+    investmentsShort: "Portfolio",
+    investments: "Long-term portfolio",
+    contactLabel: "Contact",
+    hints: {
+      name: "Radu",
+      close: "Close the tip",
+      pause: { text: "Too much movement? Pause the animations here.", action: "Pause" },
+      files: { text: "Open a file to read the details.", action: "Open the first file" },
+      lang: { text: "Vous préférez le français ? Le site existe aussi en français.", action: "Lire en français" }
+    },
+    hero: {
+      role: "Global BBA student",
+      place: "NUCB · Nagoya, Japan",
+      lede: "French & Romanian citizen. Grew up between Bucharest and Paris, now studying business in Japan.",
+      cta: "See my experience",
+      photoFile: "portrait.jpg",
+      widgetTitle: "Bucharest · Paris · Nagoya",
+      widgetSub: "Local time",
+      menu: [
+        { label: "See my experience", target: "experience" },
+        { label: "See my education", target: "education" },
+        { label: "Contact me", target: "contact" }
+      ],
+      menuLabel: "Shortcuts"
+    },
+    contents: { title: "table of contents", intro: "Four files on the desk." },
     about: {
-      kicker: "ABOUT",
-      title: "Three countries, three languages",
+      file: "about.txt",
+      title: "three countries, three languages",
       short:
         "French-Romanian business student, based in Nagoya. I work in French, Romanian and English, and I am drawn to finance and to building projects across cultures.",
       long: [
         "I spent my childhood in Bucharest, at the French school, before finishing secondary school in Paris. In 2026 I moved to Japan to start a Global BBA at the Nagoya University of Commerce & Business.",
         "Alongside my studies I manage my own long-term investment portfolio, which taught me to write down rules before acting and to stick to them. Before university, I spent eight months welcoming international guests at a guesthouse and served as a cadet of the French Republican Guard."
       ],
-      facts: ["French — native", "Romanian — native", "English — B2", "EU work authorisation"]
+      facts: [
+        { text: "French — native", ink: "blue" },
+        { text: "Romanian — native", ink: "yellow" },
+        { text: "English — B2", ink: "pink" },
+        { text: "EU work authorisation", ink: "green" }
+      ]
     },
-    table: {
-      kicker: "THE TABLE",
-      title: "My hand",
-      intro: "Experience and projects. Click a card to turn it over.",
-      hint: "CLICK TO FLIP",
-      flipAll: "TURN ALL CARDS",
-      unflipAll: "FACE DOWN AGAIN",
-      hand: [
+    experience: {
+      file: "experience",
+      title: "experience",
+      intro: "Experience and projects. Open a file to read the details.",
+      open: "Open",
+      close: "Close",
+      openAll: "Open all",
+      closeAll: "Close all",
+      items: [
         {
-          rank: "J",
-          suit: "♠",
+          file: "republican-guard.doc",
           when: "2023 – 2024",
           title: "Cadet",
           org: "Garde républicaine (French Republican Guard)",
@@ -152,8 +237,7 @@ export const COPY: Record<Lang, Copy> = {
           tags: ["Discipline", "Protocol", "Teamwork"]
         },
         {
-          rank: "Q",
-          suit: "♥",
+          file: "maison-scheffer.doc",
           when: "8 months",
           title: "Guest relations & social media",
           org: "Maison Scheffer — guesthouse",
@@ -164,8 +248,7 @@ export const COPY: Record<Lang, Copy> = {
           tags: ["Customer service", "English", "Communication"]
         },
         {
-          rank: "A",
-          suit: "♦",
+          file: "investment-portfolio.doc",
           when: "Since Nov. 2026",
           title: "Long-term investment portfolio",
           org: "Personal project · Interactive Brokers",
@@ -175,17 +258,18 @@ export const COPY: Record<Lang, Copy> = {
             "Written investment rules: limit orders only, scheduled reviews, every change documented before it is applied."
           ],
           tags: ["Personal finance", "Risk management", "Discipline"],
-          link: { href: "https://radu-investments.vercel.app", label: "See the portfolio →" }
+          link: { href: "https://radu-investments.vercel.app", label: "See the portfolio" }
         }
       ]
     },
     skills: {
-      kicker: "SKILLS",
-      title: "What I bring to the table",
+      file: "skills.list",
+      title: "skills",
+      intro: "What I bring to a team.",
       groups: [
         {
           title: "Languages",
-          color: SKILL_COLORS.languages,
+          ink: "blue",
           items: [
             { name: "French", note: "Native" },
             { name: "Romanian", note: "Native" },
@@ -194,12 +278,12 @@ export const COPY: Record<Lang, Copy> = {
         },
         {
           title: "Tools",
-          color: SKILL_COLORS.tools,
+          ink: "yellow",
           items: [{ name: "Excel" }, { name: "PowerPoint" }, { name: "Interactive Brokers" }, { name: "TradingView" }]
         },
         {
           title: "Business & finance",
-          color: SKILL_COLORS.business,
+          ink: "green",
           items: [
             { name: "Case studies", note: "NUCB" },
             { name: "Accounting basics", note: "NUCB" },
@@ -208,7 +292,7 @@ export const COPY: Record<Lang, Copy> = {
         },
         {
           title: "People skills",
-          color: SKILL_COLORS.people,
+          ink: "lilac",
           items: [
             { name: "Customer relations", note: "Maison Scheffer" },
             { name: "Discipline", note: "Republican Guard" },
@@ -218,66 +302,91 @@ export const COPY: Record<Lang, Copy> = {
       ]
     },
     education: {
-      kicker: "EDUCATION",
-      title: "Where I studied",
+      file: "education.map",
+      title: "where I studied",
       cities: ["Bucharest", "Paris", "Nagoya"],
       items: [
-        { city: 2, when: "2026 – PRESENT", title: "Global BBA", org: "Nagoya University of Commerce & Business (NUCB), Japan" },
+        { city: 2, when: "2026 – present", title: "Global BBA", org: "Nagoya University of Commerce & Business (NUCB), Japan" },
         { city: 1, when: "2024 – 2026", title: "French Baccalauréat", org: "École Pascal (Paris 16e) · Collège Sévigné (Paris 5e)" },
-        { city: 0, when: "UNTIL 2016", title: "Primary school", org: "Lycée français Anna de Noailles, Bucharest" }
+        { city: 0, when: "Until 2016", title: "Primary school", org: "Lycée français Anna de Noailles, Bucharest" }
       ]
     },
-    contact: {
-      kicker: "CONTACT",
-      title: "Pull up a chair",
-      intro: "Open to internships, projects and conversations.",
-      cvEn: "CASH OUT · CV (EN)",
-      cvFr: "CASH OUT · CV (FR)"
-    },
-    links: { linkedin: "LINKEDIN", email: "EMAIL" },
-    footer: "Nagoya · Paris · Bucharest"
+    footer: {
+      ctaBefore: "let's ",
+      ctaSelected: "talk",
+      ctaAfter: ".",
+      ctaText: "Open to internships, projects and conversations.",
+      email: "Email",
+      linkedin: "LinkedIn",
+      cvEn: "CV (EN)",
+      cvFr: "CV (FR)",
+      place: "Nagoya · Paris · Bucharest"
+    }
   },
   fr: {
-    nav: [
-      { id: "about", label: "À propos" },
-      { id: "table", label: "Expériences" },
-      { id: "skills", label: "Compétences" },
-      { id: "education", label: "Études" },
-      { id: "contact", label: "Contact" }
-    ],
+    sections: { about: "À propos", experience: "Expériences", skills: "Compétences", education: "Études" },
     langButton: "EN",
+    langLabel: "English",
     themeToDark: "Nuit",
     themeToLight: "Jour",
     pause: "Mettre les animations en pause",
     play: "Relancer les animations",
-    menu: "Menu",
-    eyebrow: "◆  NAGOYA  ·  PARIS  ·  BUCAREST  ◆",
-    statusTitle: "Étudiant en Global BBA",
-    statusPlace: "NUCB · Nagoya, Japon",
-    lede: "Nationalités française et roumaine. Grandi entre Bucarest et Paris, j'étudie aujourd'hui le business au Japon.",
-    ctaWork: "VOIR MA MAIN",
+    appName: "Radu Ichiro Serban Nakamura",
+    clockCity: "Nagoya",
+    dockLabel: "Sections",
+    investmentsShort: "Portefeuille",
+    investments: "Portefeuille long terme",
+    contactLabel: "Contact",
+    hints: {
+      name: "Radu",
+      close: "Fermer l'astuce",
+      pause: { text: "Trop de mouvement ? Mettez les animations en pause ici.", action: "Pause" },
+      files: { text: "Ouvrez un fichier pour lire le détail.", action: "Ouvrir le premier" },
+      lang: { text: "Prefer English? The site is also in English.", action: "Read in English" }
+    },
+    hero: {
+      role: "Étudiant en Global BBA",
+      place: "NUCB · Nagoya, Japon",
+      lede: "Nationalités française et roumaine. Grandi entre Bucarest et Paris, j'étudie aujourd'hui le business au Japon.",
+      cta: "Voir mon parcours",
+      photoFile: "portrait.jpg",
+      widgetTitle: "Bucarest · Paris · Nagoya",
+      widgetSub: "Heure locale",
+      menu: [
+        { label: "Voir mes expériences", target: "experience" },
+        { label: "Voir mes études", target: "education" },
+        { label: "Me contacter", target: "contact" }
+      ],
+      menuLabel: "Raccourcis"
+    },
+    contents: { title: "sommaire", intro: "Quatre dossiers sur le bureau." },
     about: {
-      kicker: "À PROPOS",
-      title: "Trois pays, trois langues",
+      file: "a-propos.txt",
+      title: "trois pays, trois langues",
       short:
         "Étudiant franco-roumain en business, basé à Nagoya. Je travaille en français, en roumain et en anglais, et je m'intéresse à la finance et aux projets qui relient les cultures.",
       long: [
         "J'ai passé mon enfance à Bucarest, à l'école française, avant de terminer le lycée à Paris. En 2026, je suis parti au Japon pour commencer un Global BBA à la Nagoya University of Commerce & Business.",
         "En parallèle de mes études, je gère mon propre portefeuille d'investissement à long terme, ce qui m'a appris à écrire mes règles avant d'agir et à m'y tenir. Avant l'université, j'ai passé huit mois à accueillir une clientèle internationale dans une maison d'hôtes et j'ai été cadet de la Garde républicaine."
       ],
-      facts: ["Français — langue maternelle", "Roumain — langue maternelle", "Anglais — B2", "Autorisé à travailler dans l'UE"]
+      facts: [
+        { text: "Français — langue maternelle", ink: "blue" },
+        { text: "Roumain — langue maternelle", ink: "yellow" },
+        { text: "Anglais — B2", ink: "pink" },
+        { text: "Autorisé à travailler dans l'UE", ink: "green" }
+      ]
     },
-    table: {
-      kicker: "LA TABLE",
-      title: "Ma main",
-      intro: "Expériences et projets. Cliquez sur une carte pour la retourner.",
-      hint: "CLIQUER POUR RETOURNER",
-      flipAll: "RETOURNER TOUTES LES CARTES",
-      unflipAll: "REMETTRE FACE CACHÉE",
-      hand: [
+    experience: {
+      file: "experiences",
+      title: "expériences",
+      intro: "Expériences et projets. Ouvrez un fichier pour lire le détail.",
+      open: "Ouvrir",
+      close: "Fermer",
+      openAll: "Tout ouvrir",
+      closeAll: "Tout fermer",
+      items: [
         {
-          rank: "V",
-          suit: "♠",
+          file: "garde-republicaine.doc",
           when: "2023 – 2024",
           title: "Cadet",
           org: "Garde républicaine",
@@ -288,8 +397,7 @@ export const COPY: Record<Lang, Copy> = {
           tags: ["Discipline", "Protocole", "Esprit d'équipe"]
         },
         {
-          rank: "D",
-          suit: "♥",
+          file: "maison-scheffer.doc",
           when: "8 mois",
           title: "Accueil clients et réseaux sociaux",
           org: "Maison Scheffer — maison d'hôtes",
@@ -300,8 +408,7 @@ export const COPY: Record<Lang, Copy> = {
           tags: ["Relation client", "Anglais", "Communication"]
         },
         {
-          rank: "A",
-          suit: "♦",
+          file: "portefeuille.doc",
           when: "Depuis nov. 2026",
           title: "Portefeuille d'investissement à long terme",
           org: "Projet personnel · Interactive Brokers",
@@ -311,17 +418,18 @@ export const COPY: Record<Lang, Copy> = {
             "Règles écrites : ordres à cours limité uniquement, revues programmées, tout changement documenté avant d'être appliqué."
           ],
           tags: ["Finance personnelle", "Gestion du risque", "Discipline"],
-          link: { href: "https://radu-investments.vercel.app", label: "Voir le portefeuille →" }
+          link: { href: "https://radu-investments.vercel.app", label: "Voir le portefeuille" }
         }
       ]
     },
     skills: {
-      kicker: "COMPÉTENCES",
-      title: "Ce que j'apporte",
+      file: "competences.liste",
+      title: "compétences",
+      intro: "Ce que j'apporte à une équipe.",
       groups: [
         {
           title: "Langues",
-          color: SKILL_COLORS.languages,
+          ink: "blue",
           items: [
             { name: "Français", note: "Maternelle" },
             { name: "Roumain", note: "Maternelle" },
@@ -330,12 +438,12 @@ export const COPY: Record<Lang, Copy> = {
         },
         {
           title: "Outils",
-          color: SKILL_COLORS.tools,
+          ink: "yellow",
           items: [{ name: "Excel" }, { name: "PowerPoint" }, { name: "Interactive Brokers" }, { name: "TradingView" }]
         },
         {
           title: "Business et finance",
-          color: SKILL_COLORS.business,
+          ink: "green",
           items: [
             { name: "Études de cas", note: "NUCB" },
             { name: "Bases de compta", note: "NUCB" },
@@ -344,7 +452,7 @@ export const COPY: Record<Lang, Copy> = {
         },
         {
           title: "Compétences humaines",
-          color: SKILL_COLORS.people,
+          ink: "lilac",
           items: [
             { name: "Relation client", note: "Maison Scheffer" },
             { name: "Discipline", note: "Garde républicaine" },
@@ -354,23 +462,25 @@ export const COPY: Record<Lang, Copy> = {
       ]
     },
     education: {
-      kicker: "ÉTUDES",
-      title: "Où j'ai étudié",
+      file: "etudes.carte",
+      title: "où j'ai étudié",
       cities: ["Bucarest", "Paris", "Nagoya"],
       items: [
-        { city: 2, when: "2026 – AUJOURD'HUI", title: "Global BBA", org: "Nagoya University of Commerce & Business (NUCB), Japon" },
+        { city: 2, when: "2026 – aujourd'hui", title: "Global BBA", org: "Nagoya University of Commerce & Business (NUCB), Japon" },
         { city: 1, when: "2024 – 2026", title: "Baccalauréat", org: "École Pascal (Paris 16e) · Collège Sévigné (Paris 5e)" },
-        { city: 0, when: "JUSQU'EN 2016", title: "École primaire", org: "Lycée français Anna de Noailles, Bucarest" }
+        { city: 0, when: "Jusqu'en 2016", title: "École primaire", org: "Lycée français Anna de Noailles, Bucarest" }
       ]
     },
-    contact: {
-      kicker: "CONTACT",
-      title: "Prenez place",
-      intro: "Ouvert aux stages, aux projets et aux échanges.",
-      cvEn: "ENCAISSER · CV (EN)",
-      cvFr: "ENCAISSER · CV (FR)"
-    },
-    links: { linkedin: "LINKEDIN", email: "E-MAIL" },
-    footer: "Nagoya · Paris · Bucarest"
+    footer: {
+      ctaBefore: "",
+      ctaSelected: "parlons",
+      ctaAfter: "-en.",
+      ctaText: "Ouvert aux stages, aux projets et aux échanges.",
+      email: "E-mail",
+      linkedin: "LinkedIn",
+      cvEn: "CV (EN)",
+      cvFr: "CV (FR)",
+      place: "Nagoya · Paris · Bucarest"
+    }
   }
 };
