@@ -8,7 +8,7 @@ Site portfolio personnel d'une seule page, style speakeasy Art déco, en anglais
 
 ## Fonctionnalités
 
-- Écran d'accueil avec carrousel 3D de cartes à jouer, monogramme Art déco animé et reflet doré sur le nom
+- Écran d'accueil : photo dans une arche Art déco, trois horloges à l'heure réelle (Bucarest, Paris, Nagoya), reflet doré sur le nom
 - Poussière d'or animée sur toute la page (canvas)
 - Expériences présentées comme une main de cartes que l'on retourne
 - Compétences présentées comme une carte Art déco (panneaux par catégorie, style menu de speakeasy)
