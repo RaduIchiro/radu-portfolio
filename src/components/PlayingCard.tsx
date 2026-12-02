@@ -18,7 +18,7 @@ export function PlayingCard({ card, index, flipped, hint, rotation, lift, onTogg
   const red = isRed(card) ? styles.red : undefined;
   const style: CSSVars = { "--i": index, "--r": rotation, "--y": lift };
   return (
-    <div className={styles.slot} style={style}>
+    <div className={cx(styles.slot, flipped && styles.up)} style={style}>
       <button className={cx(styles.card, flipped && styles.flipped)} type="button" aria-pressed={flipped} aria-label={card.title} onClick={onToggle}>
         <div className={styles.inner}>
           <div className={cx(styles.face, styles.front)}>

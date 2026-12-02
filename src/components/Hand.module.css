@@ -163,9 +163,9 @@
 }
 
 .back {
-  transform: rotateY(180deg);
-  padding: 28px 26px;
-  overflow: auto;
+  transform: rotateY(180deg) translateZ(1px);
+  padding: 22px 24px 18px;
+  overflow: hidden;
   background: var(--card-ink);
   color: #efe6d2;
 }
@@ -174,8 +174,18 @@
   border-color: rgba(201, 162, 74, 0.5);
 }
 
+/* the shine sweep is for the cream front only; on the dark back it read as a glitch */
+.back::after {
+  content: none;
+}
+
+/* a turned card comes above its neighbours so nothing covers its text */
+.up {
+  z-index: 4;
+}
+
 .back h3 {
-  font-size: 20px;
+  font-size: 19px;
   color: #c9a24a;
   line-height: 1.2;
 }
@@ -183,25 +193,25 @@
 .back .org {
   font-size: 14px;
   color: #a89e8a;
-  margin: 4px 0 12px;
+  margin: 4px 0 8px;
 }
 
 .back ul {
   margin: 0;
   padding-left: 1.05em;
-  font-size: 15.5px;
-  line-height: 1.45;
+  font-size: 14.5px;
+  line-height: 1.42;
 }
 
 .back li {
-  margin: 6px 0;
+  margin: 3px 0;
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 14px;
+  margin-top: 10px;
 }
 
 .tags span {
