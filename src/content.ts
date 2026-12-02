@@ -73,6 +73,8 @@ export interface Copy {
   appName: string;
   clockCity: string;
   dockLabel: string;
+  /** Dock button back to the lock screen */
+  home: string;
   /** Short link to the investment portfolio, in the menu bar */
   investmentsShort: string;
   /** Long name of the investment portfolio (dock tip, footer) */
@@ -178,6 +180,7 @@ export const COPY: Record<Lang, Copy> = {
     appName: "Radu Ichiro Serban Nakamura",
     clockCity: "Nagoya",
     dockLabel: "Sections",
+    home: "Home",
     investmentsShort: "Portfolio",
     investments: "Long-term portfolio",
     hints: {
@@ -338,6 +341,7 @@ export const COPY: Record<Lang, Copy> = {
     appName: "Radu Ichiro Serban Nakamura",
     clockCity: "Nagoya",
     dockLabel: "Sections",
+    home: "Accueil",
     investmentsShort: "Portefeuille",
     investments: "Portefeuille long terme",
     hints: {

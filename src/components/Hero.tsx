@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { SETTINGS } from "../content";
 import { useInView } from "../hooks/useInView";
+import { useMediaQuery, useReducedMotion } from "../hooks/useMediaQuery";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx } from "../lib/css";
 import { ArrowRightIcon, ChevronIcon } from "./Icons";
 import { AppIcon } from "./Objects";
 import { Route } from "./Route";
+import { Tour } from "./Tour";
 import { WorldClock } from "./WorldClock";
 import styles from "./Hero.module.css";
 
@@ -43,10 +45,7 @@ function useNagoyaNow(lang: string) {
  * a phone being unlocked. Only when the lock screen fits the window (computers), never with
  * "reduce motion". Transform and opacity only.
  */
-function useUnlock(
-  section: RefObject<HTMLElement>,
-  target: RefObject<HTMLElement>,
-) {
+function useUnlock(section: RefObject<HTMLElement>, target: RefObject<HTMLElement>) {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
@@ -62,9 +61,7 @@ function useUnlock(
         return;
       }
       const p = Math.min(1, Math.max(0, window.scrollY / (h * 0.75)));
-      el.style.transform = p
-        ? `translateY(${(-p * 140).toFixed(1)}px) scale(${(1 - p * 0.05).toFixed(4)})`
-        : "";
+      el.style.transform = p ? `translateY(${(-p * 140).toFixed(1)}px) scale(${(1 - p * 0.05).toFixed(4)})` : "";
       el.style.opacity = p ? String(1 - p) : "";
     };
     const ask = () => {
@@ -89,20 +86,21 @@ export function Hero() {
   const innerRef = useRef<HTMLDivElement>(null);
   useUnlock(ref, innerRef);
   const { date, time } = useNagoyaNow(lang);
+  /* the plane leaves its widget for a tour of the screen only where there is room for the postcards */
+  const roomy = useMediaQuery("(min-width: 1100px) and (min-height: 720px)");
+  const reduced = useReducedMotion();
+  const tour = roomy && !reduced;
   const fullName = `${SETTINGS.name1} ${SETTINGS.name2}`;
 
   return (
-    <section
-      ref={ref}
-      className={cx(styles.lock, live && "live")}
-      aria-labelledby="hero-title"
-    >
+    <section ref={ref} id="home" className={cx(styles.lock, live && "live")} aria-labelledby="hero-title">
       {/* living wallpaper: three soft lights drifting slowly behind the lock screen */}
       <div className={styles.lights} aria-hidden="true">
         <span className={cx("loop", styles.light)} />
         <span className={cx("loop", styles.light)} />
         <span className={cx("loop", styles.light)} />
       </div>
+      {tour && <Tour scope={ref} running={live && !paused} />}
       <div ref={innerRef} className={cx("wrap", styles.inner)}>
         <a className={styles.notice} href="#contact">
           <AppIcon id="contact" className={styles.noticeIcon} />
@@ -123,10 +121,7 @@ export function Hero() {
           <p className={styles.time}>
             {/* each digit is keyed by its value: when the minute changes, only the new digits slide in */}
             {time.split("").map((ch, i) => (
-              <span
-                key={`${i}-${ch}`}
-                className={ch === ":" ? styles.colon : styles.digit}
-              >
+              <span key={`${i}-${ch}`} className={ch === ":" ? styles.colon : styles.digit}>
                 {ch}
               </span>
             ))}
@@ -137,15 +132,7 @@ export function Hero() {
           <WorldClock live={live && !paused} className={styles.widget} />
 
           <div className={styles.who}>
-            {SETTINGS.photo && (
-              <img
-                className={styles.avatar}
-                src={SETTINGS.photo}
-                alt={fullName}
-                width={600}
-                height={800}
-              />
-            )}
+            {SETTINGS.photo && <img className={styles.avatar} src={SETTINGS.photo} alt={fullName} width={600} height={800} />}
             <h1 id="hero-title" className={styles.name}>
               {fullName}
             </h1>
@@ -165,17 +152,13 @@ export function Hero() {
               <ul>
                 {t.about.facts.map((f) => (
                   <li key={f.text}>
-                    <span
-                      className={styles.dot}
-                      style={{ background: `var(--hl-${f.ink})` }}
-                      aria-hidden="true"
-                    />
+                    <span className={styles.dot} style={{ background: `var(--hl-${f.ink})` }} aria-hidden="true" />
                     {f.text}
                   </li>
                 ))}
               </ul>
             </div>
-            <Route live={live} className={styles.widget} />
+            <Route live={live} tour={tour} className={styles.widget} />
           </div>
         </div>
 

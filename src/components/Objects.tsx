@@ -4,7 +4,7 @@
  */
 import type { SectionId } from "../content";
 
-export type AppId = SectionId | "investments";
+export type AppId = SectionId | "investments" | "home";
 
 interface Props {
   className?: string;
@@ -16,7 +16,8 @@ const BG: Record<AppId, string> = {
   skills: "#5f5f69",
   education: "#2c9a5c",
   contact: "#3d7bf2",
-  investments: "#1b1b1f"
+  investments: "#1b1b1f",
+  home: "#5856d6"
 };
 
 export function AppIcon({ id, className }: Props & { id: AppId }) {
@@ -60,6 +61,15 @@ export function AppIcon({ id, className }: Props & { id: AppId }) {
         <g>
           <rect x="9" y="14" width="30" height="21" rx="3" fill="#fff" />
           <path d="M10.5 15.5 L24 26 L37.5 15.5" fill="none" stroke="#3d7bf2" strokeWidth="2" strokeLinejoin="round" />
+        </g>
+      )}
+      {id === "home" && (
+        <g>
+          {/* a lock screen: phone outline, big time and a padlock */}
+          <rect x="14" y="8" width="20" height="32" rx="4.5" fill="none" stroke="#fff" strokeWidth="2.2" />
+          <path d="M19 15 H29" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+          <rect x="19.5" y="25" width="9" height="7" rx="1.5" fill="#fff" />
+          <path d="M21.2 25 V22.6 a2.8 2.8 0 0 1 5.6 0 V25" fill="none" stroke="#fff" strokeWidth="1.6" />
         </g>
       )}
       {id === "investments" && (

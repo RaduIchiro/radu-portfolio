@@ -56,3 +56,13 @@
 .plane {
   fill: var(--ink);
 }
+
+.parked {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+[data-park="0"] .parked[data-at="0"],
+[data-park="2"] .parked[data-at="2"] {
+  opacity: 1;
+}

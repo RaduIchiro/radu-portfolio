@@ -8,14 +8,14 @@ Site portfolio personnel d'une seule page, en anglais et en français. Il repren
 
 ## Fonctionnalités
 
-- **Écran de verrouillage** (accueil) : date et grande heure de Nagoya, photo ronde, nom, rôle, bouton vers les expériences, widget avec l'heure réelle de Bucarest, Paris et Nagoya, widget « En bref » (langues, autorisation de travail), widget « Itinéraire » où un avion vole en boucle de Bucarest à Paris puis Nagoya, et un fond d'écran vivant (des lumières qui dérivent lentement)
+- **Écran de verrouillage** (accueil) : date et grande heure de Nagoya, photo ronde, nom, rôle, bouton vers les expériences, widget avec l'heure réelle de Bucarest, Paris et Nagoya, widget « En bref » (langues, autorisation de travail), widget « Itinéraire » : sur grand écran, l'avion sort du widget, survole l'écran jusqu'à une carte postale dessinée de chaque ville (Palais du Parlement, tour Eiffel, château de Nagoya, à gauche puis à droite), puis revient se poser dans le widget, en boucle ; sur téléphone il vole dans le widget, et un fond d'écran vivant (des lumières qui dérivent lentement)
 - **Notes** (à propos) : deux notes dans la barre latérale, l'histoire et les faits clés
 - **Fichiers** (expériences) : liste de fichiers avec date, aperçu du fichier choisi, étiquettes dans la barre latérale pour filtrer, lien vers le portefeuille
 - **Réglages** (compétences) : catégories dans la barre latérale, listes groupées avec la source de chaque compétence (aucun niveau inventé)
 - **Plans** (études) : l'itinéraire Bucarest → Paris → Nagoya dans la barre latérale, relié au globe animé
 - **Mail** (contact) : un nouveau message déjà adressé, bouton « M'écrire », LinkedIn, portefeuille et CV (si présents), puis une ligne de mentions
 - Défilement section par section sur ordinateur (molette, pavé tactile, clavier) ; défilement normal au doigt sur téléphone, où les barres latérales deviennent une rangée de pastilles
-- Dock en bas de l'écran (un point indique l'app affichée) et barre de menu avec lien vers le portefeuille, pause, langue, thème et heure de Nagoya
+- Dock en bas de l'écran : un bouton Accueil, puis une icône par section (le nom de la section s'affiche au survol, un point indique celle qui est affichée) et barre de menu avec lien vers le portefeuille, pause, langue, thème et heure de Nagoya
 - Curseur guide « Radu » : trois bulles d'aide (changer de langue, bouton pause, ouvrir un fichier), une seule à la fois, chacune une seule fois par visiteur
 - Bouton anglais / français, thème nuit / jour (nuit par défaut), bouton pause (préférences mémorisées)
 - Animations : l'écran de verrouillage glisse vers le haut au défilement, chaque fenêtre sort de son icône du dock, les chiffres de l'heure glissent à chaque minute, une notification Mail descend sur l'accueil, les épingles de l'itinéraire tombent une à une et sautent quand le globe passe sur leur ville
