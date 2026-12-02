@@ -144,7 +144,7 @@ export const SETTINGS: Settings = {
   cvEn: "",
   cvFr: "",
   defaultLang: "en",
-  defaultTheme: "light"
+  defaultTheme: "dark"
 };
 
 /** Latitude / longitude of the three cities, in CityIndex order */

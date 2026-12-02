@@ -15,7 +15,7 @@ Site portfolio personnel d'une seule page, en anglais et en français. Il partag
 - Chaque section est une fenêtre : à propos (feuille de papier, faits clés surlignés), expériences (liste de fichiers dont le détail sort en post-it), compétences (étiquettes au surligneur par catégorie, sans niveau inventé), études (globe animé Bucarest → Paris → Nagoya relié aux trois étapes)
 - Pied de page de contact : grande phrase, e-mail, LinkedIn, portefeuille et CV (si présents)
 - Curseur guide « Radu » : trois bulles d'aide (changer de langue, bouton pause, ouvrir un fichier), une seule à la fois, chacune une seule fois par visiteur
-- Bouton anglais / français, thème jour / nuit (jour par défaut), bouton pause (préférences mémorisées)
+- Bouton anglais / français, thème nuit / jour (nuit par défaut), bouton pause (préférences mémorisées)
 - Animations d'entrée et petites boucles (souris de démonstration qui utilise le bureau, titre resélectionné, dossiers et objets qui flottent, icône du dock qui rebondit, globe) ; uniquement `transform` et `opacity` en dehors du canvas et du SVG ; les boucles s'arrêtent hors de l'écran, avec le bouton pause et avec « réduire les animations »
 
 ## Prérequis
