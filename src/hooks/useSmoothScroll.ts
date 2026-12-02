@@ -29,7 +29,7 @@ function restPositions(): number[] {
   const view = window.innerHeight;
   const max = Math.max(0, document.documentElement.scrollHeight - view);
   const out = new Set<number>([0, Math.round(max)]);
-  document.querySelectorAll<HTMLElement>("main > section, body footer").forEach((s) => {
+  document.querySelectorAll<HTMLElement>("main > section").forEach((s) => {
     const y = pageTop(s);
     const top = Math.max(0, Math.round(y - header));
     out.add(Math.min(top, max));

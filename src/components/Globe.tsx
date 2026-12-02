@@ -6,6 +6,7 @@ import { usePrefs } from "../hooks/usePrefs";
 import { createGlobe, type GlobeColors } from "../lib/globe";
 import styles from "./Education.module.css";
 
+
 /** Canvas colours, read from the theme variables of global.css. */
 function readColors(): GlobeColors {
   const css = getComputedStyle(document.documentElement);

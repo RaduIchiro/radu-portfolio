@@ -9,8 +9,8 @@ export type Theme = "dark" | "light";
 export type CityIndex = 0 | 1 | 2;
 /** Highlighter colour of a label */
 export type Ink = "yellow" | "green" | "pink" | "lilac" | "blue";
-/** Sections drawn as windows (the contact lives in the footer) */
-export type SectionId = "about" | "experience" | "skills" | "education";
+/** Sections, each drawn as the window of a Mac-like app */
+export type SectionId = "about" | "experience" | "skills" | "education" | "contact";
 
 export interface Settings {
   name1: string;
@@ -60,8 +60,10 @@ export interface EducationItem {
 }
 
 export interface Copy {
-  /** Section names, used by the dock, the folders and the table of contents */
+  /** Section names, used by the dock and the window titles */
   sections: Record<SectionId, string>;
+  /** Name of the app each section is drawn as */
+  apps: Record<SectionId, string>;
   langButton: string;
   langLabel: string;
   themeToDark: string;
@@ -75,7 +77,6 @@ export interface Copy {
   investmentsShort: string;
   /** Long name of the investment portfolio (dock tip, footer) */
   investments: string;
-  contactLabel: string;
   /** Guide cursor: short help bubbles pointing at the controls that are easy to miss */
   hints: {
     name: string;
@@ -84,48 +85,53 @@ export interface Copy {
     files: { text: string; action: string };
     lang: { text: string; action: string };
   };
+  /** Home screen, drawn as a lock screen */
   hero: {
     role: string;
     place: string;
     lede: string;
     cta: string;
-    photoFile: string;
     widgetTitle: string;
     widgetSub: string;
-    menu: { label: string; target: SectionId | "contact" }[];
-    menuLabel: string;
+    glanceTitle: string;
+    unlock: string;
   };
-  contents: { title: string; intro: string };
   about: {
-    file: string;
     title: string;
+    allNotes: string;
+    factsTitle: string;
     short: string;
     long: string[];
     facts: { text: string; ink: Ink }[];
   };
   experience: {
-    file: string;
     title: string;
     intro: string;
-    open: string;
-    close: string;
-    openAll: string;
-    closeAll: string;
+    favorites: string;
+    allFiles: string;
+    tags: string;
+    count: (n: number) => string;
+    name: string;
+    date: string;
+    preview: string;
     items: Experience[];
   };
-  skills: { file: string; title: string; intro: string; groups: SkillGroup[] };
+  skills: { title: string; intro: string; groups: SkillGroup[] };
   education: {
-    file: string;
     title: string;
+    route: string;
     cities: [string, string, string];
     items: EducationItem[];
   };
-  footer: {
-    ctaBefore: string;
-    ctaSelected: string;
-    ctaAfter: string;
-    ctaText: string;
-    email: string;
+  contact: {
+    title: string;
+    intro: string;
+    newMessage: string;
+    to: string;
+    subject: string;
+    subjectText: string;
+    send: string;
+    elsewhere: string;
     linkedin: string;
     cvEn: string;
     cvFr: string;
@@ -154,17 +160,13 @@ export const CITIES: readonly [number, number][] = [
   [35.18, 136.91]
 ];
 
-/** Order of the sections (dock, folders, table of contents) and the ink of their label */
-export const SECTION_ORDER: { id: SectionId; ink: Ink }[] = [
-  { id: "about", ink: "pink" },
-  { id: "experience", ink: "yellow" },
-  { id: "skills", ink: "green" },
-  { id: "education", ink: "blue" }
-];
+/** Order of the sections (dock and page) */
+export const SECTION_ORDER: SectionId[] = ["about", "experience", "skills", "education", "contact"];
 
 export const COPY: Record<Lang, Copy> = {
   en: {
-    sections: { about: "About", experience: "Experience", skills: "Skills", education: "Education" },
+    sections: { about: "About", experience: "Experience", skills: "Skills", education: "Education", contact: "Contact" },
+    apps: { about: "Notes", experience: "Files", skills: "Settings", education: "Maps", contact: "Mail" },
     langButton: "FR",
     langLabel: "Français",
     themeToDark: "Night",
@@ -176,12 +178,11 @@ export const COPY: Record<Lang, Copy> = {
     dockLabel: "Sections",
     investmentsShort: "Portfolio",
     investments: "Long-term portfolio",
-    contactLabel: "Contact",
     hints: {
       name: "Radu",
       close: "Close the tip",
       pause: { text: "Too much movement? Pause the animations here.", action: "Pause" },
-      files: { text: "Open a file to read the details.", action: "Open the first file" },
+      files: { text: "Click a file to preview it.", action: "Show the next file" },
       lang: { text: "Vous préférez le français ? Le site existe aussi en français.", action: "Lire en français" }
     },
     hero: {
@@ -189,20 +190,15 @@ export const COPY: Record<Lang, Copy> = {
       place: "NUCB · Nagoya, Japan",
       lede: "French & Romanian citizen. Grew up between Bucharest and Paris, now studying business in Japan.",
       cta: "See my experience",
-      photoFile: "portrait.jpg",
       widgetTitle: "Bucharest · Paris · Nagoya",
       widgetSub: "Local time",
-      menu: [
-        { label: "See my experience", target: "experience" },
-        { label: "See my education", target: "education" },
-        { label: "Contact me", target: "contact" }
-      ],
-      menuLabel: "Shortcuts"
+      glanceTitle: "At a glance",
+      unlock: "Scroll to unlock"
     },
-    contents: { title: "table of contents", intro: "Four files on the desk." },
     about: {
-      file: "about.txt",
-      title: "three countries, three languages",
+      title: "Three countries, three languages",
+      allNotes: "All notes",
+      factsTitle: "Key facts",
       short:
         "French-Romanian business student, based in Nagoya. I work in French, Romanian and English, and I am drawn to finance and to building projects across cultures.",
       long: [
@@ -217,13 +213,15 @@ export const COPY: Record<Lang, Copy> = {
       ]
     },
     experience: {
-      file: "experience",
-      title: "experience",
-      intro: "Experience and projects. Open a file to read the details.",
-      open: "Open",
-      close: "Close",
-      openAll: "Open all",
-      closeAll: "Close all",
+      title: "Experience",
+      intro: "Experience and projects. Click a file to preview it.",
+      favorites: "Favourites",
+      allFiles: "Experience",
+      tags: "Tags",
+      count: (n) => `${n} item${n > 1 ? "s" : ""}`,
+      name: "Name",
+      date: "Date",
+      preview: "Preview",
       items: [
         {
           file: "republican-guard.doc",
@@ -263,8 +261,7 @@ export const COPY: Record<Lang, Copy> = {
       ]
     },
     skills: {
-      file: "skills.list",
-      title: "skills",
+      title: "Skills",
       intro: "What I bring to a team.",
       groups: [
         {
@@ -302,8 +299,8 @@ export const COPY: Record<Lang, Copy> = {
       ]
     },
     education: {
-      file: "education.map",
-      title: "where I studied",
+      title: "Where I studied",
+      route: "Route",
       cities: ["Bucharest", "Paris", "Nagoya"],
       items: [
         { city: 2, when: "2026 – present", title: "Global BBA", org: "Nagoya University of Commerce & Business (NUCB), Japan" },
@@ -311,12 +308,15 @@ export const COPY: Record<Lang, Copy> = {
         { city: 0, when: "Until 2016", title: "Primary school", org: "Lycée français Anna de Noailles, Bucharest" }
       ]
     },
-    footer: {
-      ctaBefore: "let's ",
-      ctaSelected: "talk",
-      ctaAfter: ".",
-      ctaText: "Open to internships, projects and conversations.",
-      email: "Email",
+    contact: {
+      title: "Let's talk.",
+      intro: "Open to internships, projects and conversations.",
+      newMessage: "New message",
+      to: "To:",
+      subject: "Subject:",
+      subjectText: "Hello Radu",
+      send: "Write to me",
+      elsewhere: "Also on",
       linkedin: "LinkedIn",
       cvEn: "CV (EN)",
       cvFr: "CV (FR)",
@@ -324,7 +324,8 @@ export const COPY: Record<Lang, Copy> = {
     }
   },
   fr: {
-    sections: { about: "À propos", experience: "Expériences", skills: "Compétences", education: "Études" },
+    sections: { about: "À propos", experience: "Expériences", skills: "Compétences", education: "Études", contact: "Contact" },
+    apps: { about: "Notes", experience: "Fichiers", skills: "Réglages", education: "Plans", contact: "Mail" },
     langButton: "EN",
     langLabel: "English",
     themeToDark: "Nuit",
@@ -336,12 +337,11 @@ export const COPY: Record<Lang, Copy> = {
     dockLabel: "Sections",
     investmentsShort: "Portefeuille",
     investments: "Portefeuille long terme",
-    contactLabel: "Contact",
     hints: {
       name: "Radu",
       close: "Fermer l'astuce",
       pause: { text: "Trop de mouvement ? Mettez les animations en pause ici.", action: "Pause" },
-      files: { text: "Ouvrez un fichier pour lire le détail.", action: "Ouvrir le premier" },
+      files: { text: "Cliquez sur un fichier pour l'aperçu.", action: "Fichier suivant" },
       lang: { text: "Prefer English? The site is also in English.", action: "Read in English" }
     },
     hero: {
@@ -349,20 +349,15 @@ export const COPY: Record<Lang, Copy> = {
       place: "NUCB · Nagoya, Japon",
       lede: "Nationalités française et roumaine. Grandi entre Bucarest et Paris, j'étudie aujourd'hui le business au Japon.",
       cta: "Voir mon parcours",
-      photoFile: "portrait.jpg",
       widgetTitle: "Bucarest · Paris · Nagoya",
       widgetSub: "Heure locale",
-      menu: [
-        { label: "Voir mes expériences", target: "experience" },
-        { label: "Voir mes études", target: "education" },
-        { label: "Me contacter", target: "contact" }
-      ],
-      menuLabel: "Raccourcis"
+      glanceTitle: "En bref",
+      unlock: "Faites défiler pour déverrouiller"
     },
-    contents: { title: "sommaire", intro: "Quatre dossiers sur le bureau." },
     about: {
-      file: "a-propos.txt",
-      title: "trois pays, trois langues",
+      title: "Trois pays, trois langues",
+      allNotes: "Toutes les notes",
+      factsTitle: "Faits clés",
       short:
         "Étudiant franco-roumain en business, basé à Nagoya. Je travaille en français, en roumain et en anglais, et je m'intéresse à la finance et aux projets qui relient les cultures.",
       long: [
@@ -377,13 +372,15 @@ export const COPY: Record<Lang, Copy> = {
       ]
     },
     experience: {
-      file: "experiences",
-      title: "expériences",
-      intro: "Expériences et projets. Ouvrez un fichier pour lire le détail.",
-      open: "Ouvrir",
-      close: "Fermer",
-      openAll: "Tout ouvrir",
-      closeAll: "Tout fermer",
+      title: "Expériences",
+      intro: "Expériences et projets. Cliquez sur un fichier pour l'aperçu.",
+      favorites: "Favoris",
+      allFiles: "Expériences",
+      tags: "Étiquettes",
+      count: (n) => `${n} élément${n > 1 ? "s" : ""}`,
+      name: "Nom",
+      date: "Date",
+      preview: "Aperçu",
       items: [
         {
           file: "garde-republicaine.doc",
@@ -423,8 +420,7 @@ export const COPY: Record<Lang, Copy> = {
       ]
     },
     skills: {
-      file: "competences.liste",
-      title: "compétences",
+      title: "Compétences",
       intro: "Ce que j'apporte à une équipe.",
       groups: [
         {
@@ -462,8 +458,8 @@ export const COPY: Record<Lang, Copy> = {
       ]
     },
     education: {
-      file: "etudes.carte",
-      title: "où j'ai étudié",
+      title: "Où j'ai étudié",
+      route: "Itinéraire",
       cities: ["Bucarest", "Paris", "Nagoya"],
       items: [
         { city: 2, when: "2026 – aujourd'hui", title: "Global BBA", org: "Nagoya University of Commerce & Business (NUCB), Japon" },
@@ -471,12 +467,15 @@ export const COPY: Record<Lang, Copy> = {
         { city: 0, when: "Jusqu'en 2016", title: "École primaire", org: "Lycée français Anna de Noailles, Bucarest" }
       ]
     },
-    footer: {
-      ctaBefore: "",
-      ctaSelected: "parlons",
-      ctaAfter: "-en.",
-      ctaText: "Ouvert aux stages, aux projets et aux échanges.",
-      email: "E-mail",
+    contact: {
+      title: "Parlons-en.",
+      intro: "Ouvert aux stages, aux projets et aux échanges.",
+      newMessage: "Nouveau message",
+      to: "À :",
+      subject: "Objet :",
+      subjectText: "Bonjour Radu",
+      send: "M'écrire",
+      elsewhere: "Aussi sur",
       linkedin: "LinkedIn",
       cvEn: "CV (EN)",
       cvFr: "CV (FR)",

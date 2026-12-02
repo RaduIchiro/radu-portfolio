@@ -1,5 +1,5 @@
 .widget {
-  width: min(380px, 86vw);
+  width: min(380px, 100%);
   padding: 18px 20px 16px;
   background: var(--glass-strong);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -100,4 +100,12 @@
   font-size: 17px;
   font-weight: 500;
   line-height: 1.1;
+}
+
+.top {
+  flex-wrap: wrap;
+}
+
+.top > * {
+  white-space: nowrap;
 }

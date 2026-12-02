@@ -1,9 +1,8 @@
 import { About } from "./components/About";
-import { Contents } from "./components/Contents";
+import { Contact } from "./components/Contact";
 import { Dock } from "./components/Dock";
 import { Education } from "./components/Education";
 import { Experience } from "./components/Experience";
-import { Footer } from "./components/Footer";
 import { Hero } from "./components/Hero";
 import { MenuBar } from "./components/MenuBar";
 import { Skills } from "./components/Skills";
@@ -17,13 +16,12 @@ export function App() {
       <MenuBar />
       <main id="top">
         <Hero />
-        <Contents />
         <About />
         <Experience />
         <Skills />
         <Education />
+        <Contact />
       </main>
-      <Footer />
       <Dock />
     </PrefsProvider>
   );

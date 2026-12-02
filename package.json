@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Personal portfolio of Radu Ichiro Serban Nakamura — single-page site in the trader's desk style.",
+  "description": "Personal portfolio of Radu Ichiro Serban Nakamura — single-page site drawn as a set of Mac apps.",
   "homepage": "https://radu-portfolio-dusky.vercel.app",
   "scripts": {
     "dev": "vite",

@@ -2,29 +2,42 @@ import { useState } from "react";
 import type { CityIndex } from "../content";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx } from "../lib/css";
+import { AppWindow } from "./AppWindow";
 import { Globe } from "./Globe";
-import { Window } from "./Window";
+import side from "./Side.module.css";
 import styles from "./Education.module.css";
 
-/** Education: a map window, the journey globe on the left and the three steps on the right. */
+/** Education, drawn as the Maps app: the route in the sidebar, the journey globe as the map. */
 export function Education() {
   const { t } = usePrefs();
   const [city, setCity] = useState<CityIndex | null>(null);
-  return (
-    <Window id="education" file={t.education.file} title={t.education.title}>
-      <div className={styles.layout}>
-        <Globe onCity={setCity} />
-        <ol className={styles.steps}>
-          {t.education.items.map((item) => (
-            <li key={item.city} className={cx(styles.step, city === item.city && styles.on)}>
-              <span className={cx("hl hl-blue", styles.city)}>{t.education.cities[item.city]}</span>
+  /* chronological order for the route: Bucharest, then Paris, then Nagoya */
+  const route = [...t.education.items].sort((a, b) => a.city - b.city);
+
+  const sidebar = (
+    <>
+      <p className={side.label}>{t.education.route}</p>
+      <ol className={cx(side.list, styles.route)}>
+        {route.map((item) => (
+          <li key={item.city} className={styles.stop} data-on={city === item.city ? "" : undefined}>
+            <span className={styles.pin} aria-hidden="true" />
+            <span className={styles.text}>
+              <span className={styles.city}>{t.education.cities[item.city]}</span>
               <span className={cx("num", styles.when)}>{item.when}</span>
-              <h3>{item.title}</h3>
-              <p>{item.org}</p>
-            </li>
-          ))}
-        </ol>
+              <span className={styles.what}>{item.title}</span>
+              <span className={styles.org}>{item.org}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+
+  return (
+    <AppWindow id="education" sidebar={sidebar}>
+      <div className={styles.map}>
+        <Globe onCity={setCity} />
       </div>
-    </Window>
+    </AppWindow>
   );
 }

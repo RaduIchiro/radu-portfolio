@@ -2,21 +2,23 @@
 
 **Site en ligne : https://radu-portfolio-dusky.vercel.app**
 
-Site portfolio personnel d'une seule page, en anglais et en français. Il partage le style « bureau du trader » de mon [portefeuille long terme](https://radu-investments.vercel.app), en version « verre liquide » façon macOS (panneaux translucides et floutés sur un fond d'écran doux, boutons de fenêtre rouge, jaune, vert) : un écran d'ordinateur (barre de menu, dossiers, dock, fenêtres, texte sélectionné) avec des objets en papier posés dessus (post-it, feuille, surligneurs).
+Site portfolio personnel d'une seule page, en anglais et en français. Il reprend la base de mon [portefeuille long terme](https://radu-investments.vercel.app) (mêmes couleurs, polices, verre liquide façon macOS, mode nuit par défaut) mais avec sa propre idée : **chaque section est une application Mac**. L'accueil est un écran de verrouillage, puis viennent Notes, Fichiers, Réglages, Plans et Mail, et le dock en bas de l'écran sert de menu.
 
-**Stack :** React 18 · TypeScript (strict, `noUncheckedIndexedAccess`) · Vite 6 · CSS Modules · polices auto-hébergées (Poppins, IBM Plex Mono). Globe dessiné à la main en canvas, objets en SVG, sans bibliothèque.
+**Stack :** React 18 · TypeScript (strict, `noUncheckedIndexedAccess`) · Vite 6 · CSS Modules · polices auto-hébergées (Poppins, IBM Plex Mono). Globe dessiné à la main en canvas, icônes d'apps en SVG, sans bibliothèque.
 
 ## Fonctionnalités
 
-- Accueil façon bureau : nom en texte « sélectionné », photo dans une petite fenêtre, widget avec l'heure réelle de Bucarest, Paris et Nagoya, menu clic droit de raccourcis, dossiers vers chaque section
-- Défilement section par section sur ordinateur (molette, pavé tactile, clavier : une section par geste, arrêt pile sur la section) ; défilement normal au doigt sur téléphone
-- Navigation par un dock en bas de l'écran (agrandissement au survol, un point indique la section affichée) et barre de menu avec lien vers le portefeuille, pause, langue, thème et heure de Nagoya
-- Sommaire en quatre objets dessinés en SVG (badge, mallette, pot de surligneurs, globe de bureau) avec étiquettes au surligneur
-- Chaque section est une fenêtre : à propos (feuille de papier, faits clés surlignés), expériences (liste de fichiers dont le détail sort en post-it), compétences (étiquettes au surligneur par catégorie, sans niveau inventé), études (globe animé Bucarest → Paris → Nagoya relié aux trois étapes)
-- Pied de page de contact : grande phrase, e-mail, LinkedIn, portefeuille et CV (si présents)
+- **Écran de verrouillage** (accueil) : date et grande heure de Nagoya, photo ronde, nom, rôle, bouton vers les expériences, widget avec l'heure réelle de Bucarest, Paris et Nagoya, widget « En bref » (langues, autorisation de travail)
+- **Notes** (à propos) : deux notes dans la barre latérale, l'histoire et les faits clés
+- **Fichiers** (expériences) : liste de fichiers avec date, aperçu du fichier choisi, étiquettes dans la barre latérale pour filtrer, lien vers le portefeuille
+- **Réglages** (compétences) : catégories dans la barre latérale, listes groupées avec la source de chaque compétence (aucun niveau inventé)
+- **Plans** (études) : l'itinéraire Bucarest → Paris → Nagoya dans la barre latérale, relié au globe animé
+- **Mail** (contact) : un nouveau message déjà adressé, bouton « M'écrire », LinkedIn, portefeuille et CV (si présents), puis une ligne de mentions
+- Défilement section par section sur ordinateur (molette, pavé tactile, clavier) ; défilement normal au doigt sur téléphone, où les barres latérales deviennent une rangée de pastilles
+- Dock en bas de l'écran (un point indique l'app affichée) et barre de menu avec lien vers le portefeuille, pause, langue, thème et heure de Nagoya
 - Curseur guide « Radu » : trois bulles d'aide (changer de langue, bouton pause, ouvrir un fichier), une seule à la fois, chacune une seule fois par visiteur
 - Bouton anglais / français, thème nuit / jour (nuit par défaut), bouton pause (préférences mémorisées)
-- Animations d'entrée et petites boucles (souris de démonstration qui utilise le bureau, titre resélectionné, dossiers et objets qui flottent, icône du dock qui rebondit, globe) ; uniquement `transform` et `opacity` en dehors du canvas et du SVG ; les boucles s'arrêtent hors de l'écran, avec le bouton pause et avec « réduire les animations »
+- Animations sur `transform` et `opacity` uniquement en dehors du canvas et du SVG ; les boucles s'arrêtent hors de l'écran, avec le bouton pause et avec « réduire les animations »
 
 ## Prérequis
 
@@ -44,7 +46,7 @@ npm run dev        # serveur local sur http://localhost:5173
 Tous les textes et réglages sont dans **`src/content.ts`** :
 
 - `SETTINGS` : nom, initiales, e-mail, LinkedIn, lien du portefeuille, photo, CV, langue et thème par défaut
-- `SECTION_ORDER` : ordre des sections et couleur de leur étiquette
+- `SECTION_ORDER` : ordre des sections (et des apps du dock)
 - `COPY.en` / `COPY.fr` : tous les textes, expériences, compétences et études, en anglais et en français
 
 Pour ajouter les CV, placez les fichiers PDF dans `public/` (par exemple `public/cv-en.pdf`) et indiquez le chemin dans `SETTINGS` (`cvEn: "/cv-en.pdf"`). Laisser une valeur vide (`""`) masque l'élément correspondant.
@@ -56,7 +58,7 @@ src/
 ├── App.tsx                 # assemblage des sections
 ├── main.tsx                # point d'entrée, polices et styles globaux
 ├── content.ts              # tout le contenu éditable et ses types
-├── components/             # une section ou un élément par fichier, chacun avec son CSS Module
+├── components/             # une app (section) ou un élément par fichier, chacun avec son CSS Module
 ├── hooks/                  # préférences, visibilité, section affichée, media queries, boucle canvas
 ├── lib/                    # rendu du globe, file des bulles d'aide, utilitaires
 └── styles/global.css       # variables de thème (mêmes que le portefeuille), base

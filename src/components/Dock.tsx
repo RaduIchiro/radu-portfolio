@@ -6,7 +6,7 @@ import { cx } from "../lib/css";
 import { AppIcon, type AppId } from "./Objects";
 import styles from "./Dock.module.css";
 
-const IDS: AppId[] = [...SECTION_ORDER.map((s) => s.id), "contact"];
+const IDS: AppId[] = [...SECTION_ORDER];
 
 /** The dock: the site's navigation. A dot shows the section on screen, like a running app. */
 export function Dock() {
@@ -23,8 +23,7 @@ export function Dock() {
   );
   return (
     <nav className={styles.dock} aria-label={t.dockLabel}>
-      {SECTION_ORDER.map(({ id }) => app(id, t.sections[id]))}
-      {app("contact", t.contactLabel)}
+      {SECTION_ORDER.map((id) => app(id, t.apps[id]))}
       <span className={styles.sep} aria-hidden="true" />
       <a className={styles.app} href={SETTINGS.investmentsUrl}>
         <AppIcon id="investments" className={styles.icon} />
