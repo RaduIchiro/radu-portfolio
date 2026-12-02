@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { SETTINGS } from "../content";
 import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx } from "../lib/css";
 import { ArrowRightIcon, ChevronIcon } from "./Icons";
+import { AppIcon } from "./Objects";
 import { WorldClock } from "./WorldClock";
 import styles from "./Hero.module.css";
 
@@ -26,22 +27,81 @@ function useNagoyaNow(lang: string) {
   return value;
 }
 
+/**
+ * Unlock: while the page scrolls away from the lock screen, its content slides up and fades, like
+ * a phone being unlocked. Only when the lock screen fits the window (computers), never with
+ * "reduce motion". Transform and opacity only.
+ */
+function useUnlock(section: RefObject<HTMLElement>, target: RefObject<HTMLElement>) {
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const sec = section.current;
+      const el = target.current;
+      if (!sec || !el) return;
+      const h = sec.offsetHeight;
+      if (h > window.innerHeight + 2) {
+        el.style.transform = "";
+        el.style.opacity = "";
+        return;
+      }
+      const p = Math.min(1, Math.max(0, window.scrollY / (h * 0.75)));
+      el.style.transform = p ? `translateY(${(-p * 140).toFixed(1)}px) scale(${(1 - p * 0.05).toFixed(4)})` : "";
+      el.style.opacity = p ? String(1 - p) : "";
+    };
+    const ask = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", ask);
+      window.removeEventListener("resize", ask);
+    };
+  }, [section, target]);
+}
+
 /** Home screen drawn as a lock screen: Nagoya date and time, photo, name, two widgets. */
 export function Hero() {
   const { t, lang, paused } = usePrefs();
   const ref = useRef<HTMLElement>(null);
   const live = useInView(ref);
+  const innerRef = useRef<HTMLDivElement>(null);
+  useUnlock(ref, innerRef);
   const { date, time } = useNagoyaNow(lang);
   const fullName = `${SETTINGS.name1} ${SETTINGS.name2}`;
 
   return (
     <section ref={ref} className={cx(styles.lock, live && "live")} aria-labelledby="hero-title">
-      <div className={cx("wrap", styles.inner)}>
+      <div ref={innerRef} className={cx("wrap", styles.inner)}>
+        <a className={styles.notice} href="#contact">
+          <AppIcon id="contact" className={styles.noticeIcon} />
+          <span className={styles.noticeText}>
+            <span className={styles.noticeHead}>
+              <b>{t.hero.notice.app}</b>
+              <span>{t.hero.notice.when}</span>
+            </span>
+            <span className={styles.noticeFrom}>{fullName}</span>
+            <span>{t.hero.notice.text}</span>
+          </span>
+        </a>
+
         <div className={styles.clock}>
           <p className={styles.date}>
             <span>Nagoya</span> · {date}
           </p>
-          <p className={styles.time}>{time}</p>
+          <p className={styles.time}>
+            {/* each digit is keyed by its value: when the minute changes, only the new digits slide in */}
+            {time.split("").map((ch, i) => (
+              <span key={`${i}-${ch}`} className={ch === ":" ? styles.colon : styles.digit}>
+                {ch}
+              </span>
+            ))}
+          </p>
         </div>
 
         <div className={styles.grid}>

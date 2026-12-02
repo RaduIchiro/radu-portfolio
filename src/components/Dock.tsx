@@ -16,7 +16,7 @@ export function Dock() {
   const [bounce, setBounce] = useState<string | null>(null);
   useEffect(() => setBounce(active), [active]);
   const app = (id: AppId, label: string) => (
-    <a key={id} className={cx(styles.app, active === id && styles.active)} href={`#${id}`} aria-current={active === id ? "true" : undefined}>
+    <a key={id} className={cx(styles.app, active === id && styles.active)} href={`#${id}`} data-dock={id} aria-current={active === id ? "true" : undefined}>
       <AppIcon id={id} className={cx(styles.icon, bounce === id && styles.bounce)} />
       <span className={styles.tip}>{label}</span>
     </a>

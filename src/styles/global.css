@@ -112,15 +112,6 @@ body::before {
   pointer-events: none;
 }
 
-/* liquid glass panel: translucent, blurred, with a bright edge and a soft light on its top rim */
-.glass {
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--glass-shine), var(--glass-shadow);
-}
-
 @media (max-width: 640px) {
   :root {
     --glass-blur: saturate(1.6) blur(18px);
@@ -174,14 +165,6 @@ footer {
   letter-spacing: 0;
 }
 
-.up {
-  color: var(--up);
-}
-
-.down {
-  color: var(--down);
-}
-
 .note {
   color: var(--muted);
   font-size: 13px;
@@ -232,56 +215,6 @@ footer {
   animation-play-state: paused !important;
 }
 
-/* calculator of the table of contents: blinking cursor and a key being pressed */
-.calc-blink {
-  animation: calcBlink 1.1s steps(1) infinite;
-}
-
-.calc-key {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: calcKey 2.4s ease-in-out infinite;
-}
-
-@keyframes calcBlink {
-  50% {
-    opacity: 0;
-  }
-}
-
-@keyframes calcKey {
-  0%,
-  70%,
-  100% {
-    transform: none;
-  }
-  78% {
-    transform: scale(0.8);
-    opacity: 0.75;
-  }
-}
-
-/* scroll reveal (see components/Reveal.tsx) */
-.reveal {
-  opacity: 0;
-  transform: translateY(18px) scale(0.985);
-  transition: opacity 0.7s, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.reveal.is-in {
-  opacity: 1;
-  transform: none;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -292,10 +225,5 @@ footer {
   *::after {
     transition: none !important;
     animation: none !important;
-  }
-
-  .reveal {
-    opacity: 1;
-    transform: none;
   }
 }

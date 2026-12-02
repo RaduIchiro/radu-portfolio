@@ -1,9 +1,8 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { SectionId } from "../content";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx } from "../lib/css";
 import { AppIcon } from "./Objects";
-import { Reveal } from "./Reveal";
 import styles from "./AppWindow.module.css";
 
 interface Props {
@@ -18,16 +17,59 @@ interface Props {
 }
 
 /**
+ * The first time a window comes on screen it opens out of its dock icon, like an app launched on a
+ * Mac (Web Animations, transform and opacity only). With "reduce motion" it just appears.
+ */
+function useOpenFromDock(id: SectionId) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.style.opacity = "0";
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        io.disconnect();
+        const win = el.getBoundingClientRect();
+        const icon = document.querySelector(`[data-dock="${id}"]`)?.getBoundingClientRect();
+        el.style.opacity = "";
+        /* without a dock (or off screen), fall back to a soft rise */
+        const from = icon
+          ? `translate(${icon.left + icon.width / 2 - (win.left + win.width / 2)}px, ${icon.top + icon.height / 2 - (win.top + win.height / 2)}px) scale(${Math.max(0.04, icon.width / win.width)})`
+          : "translateY(24px) scale(0.98)";
+        el.animate(
+          [
+            { transform: from, opacity: 0 },
+            { opacity: 1, offset: 0.45 },
+            { transform: "none", opacity: 1 }
+          ],
+          { duration: 720, easing: "cubic-bezier(0.2, 0.85, 0.25, 1)" }
+        );
+      },
+      { threshold: 0.2 }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      el.style.opacity = "";
+    };
+  }, [id]);
+  return ref;
+}
+
+/**
  * A section drawn as the window of a Mac-like app: traffic lights, app name, an optional
  * translucent sidebar, then the content with the section title.
  */
 export function AppWindow({ id, sidebar, toolbar, intro, children, className }: Props) {
   const { t } = usePrefs();
   const title = t[id].title;
+  const ref = useOpenFromDock(id);
   return (
     <section className="band" id={id} aria-labelledby={`${id}-title`}>
       <div className="wrap">
-        <Reveal className={cx(styles.window, className)}>
+        <div ref={ref} className={cx(styles.window, className)}>
           <div className={styles.bar}>
             <span className={styles.dots} aria-hidden="true">
               <i />
@@ -51,7 +93,7 @@ export function AppWindow({ id, sidebar, toolbar, intro, children, className }: 
             {sidebar && <div className={styles.side}>{sidebar}</div>}
             <div className={styles.main}>{children}</div>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

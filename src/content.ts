@@ -95,6 +95,8 @@ export interface Copy {
     widgetSub: string;
     glanceTitle: string;
     unlock: string;
+    /** Notification that slides down on the lock screen and leads to the Mail app */
+    notice: { app: string; when: string; text: string };
   };
   about: {
     title: string;
@@ -193,7 +195,8 @@ export const COPY: Record<Lang, Copy> = {
       widgetTitle: "Bucharest · Paris · Nagoya",
       widgetSub: "Local time",
       glanceTitle: "At a glance",
-      unlock: "Scroll to unlock"
+      unlock: "Scroll to unlock",
+      notice: { app: "Mail", when: "now", text: "Hello 👋 Want to talk? Write to me." }
     },
     about: {
       title: "Three countries, three languages",
@@ -352,7 +355,8 @@ export const COPY: Record<Lang, Copy> = {
       widgetTitle: "Bucarest · Paris · Nagoya",
       widgetSub: "Heure locale",
       glanceTitle: "En bref",
-      unlock: "Faites défiler pour déverrouiller"
+      unlock: "Faites défiler pour déverrouiller",
+      notice: { app: "Mail", when: "maintenant", text: "Bonjour 👋 On en parle ? Écrivez-moi." }
     },
     about: {
       title: "Trois pays, trois langues",
