@@ -20,6 +20,8 @@ Site portfolio personnel d'une seule page, en anglais et en français. Il repren
 - Bouton anglais / français, thème nuit / jour (nuit par défaut), bouton pause (préférences mémorisées)
 - Animations : l'écran de verrouillage glisse vers le haut au défilement, chaque fenêtre sort de son icône du dock, les chiffres de l'heure glissent à chaque minute, une notification Mail descend sur l'accueil, les épingles de l'itinéraire tombent une à une et sautent quand le globe passe sur leur ville
 - Animations sur `transform` et `opacity` uniquement en dehors du canvas et du SVG ; les boucles s'arrêtent hors de l'écran, avec le bouton pause et avec « réduire les animations »
+- Mouvements « à ressort » comme sur les appareils Apple (courbes CSS `linear()`, sans bibliothèque) : les boutons et les icônes du dock réagissent dès qu'on appuie et rebondissent légèrement au relâchement, les lignes des listes s'allument à l'appui comme dans le Finder, et le passage d'une section à l'autre peut être relancé en plein mouvement sans à-coup
+- Réglages d'accessibilité respectés : « réduire les animations » garde seulement des fondus doux, « réduire la transparence » rend le verre opaque et sans flou, « augmenter le contraste » marque le bord des panneaux
 
 ## Prérequis
 

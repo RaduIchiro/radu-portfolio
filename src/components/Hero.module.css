@@ -145,12 +145,17 @@
   font-size: 13.5px;
   line-height: 1.35;
   text-decoration: none;
-  animation: notice 0.7s 1.6s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
-  transition: transform 0.2s;
+  animation: notice 0.75s 1.6s var(--spring) both;
+  transition: transform 0.4s var(--spring-bounce);
 }
 
 .notice:hover {
   transform: scale(1.02);
+}
+
+.notice:active {
+  transform: scale(0.98);
+  transition-duration: var(--press);
 }
 
 @keyframes notice {
@@ -254,11 +259,16 @@
   font-weight: 500;
   text-decoration: none;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 22px rgba(47, 111, 235, 0.35);
-  transition: transform 0.2s;
+  transition: transform 0.4s var(--spring-bounce);
 }
 
 .cta:hover {
   transform: translateY(-2px);
+}
+
+.cta:active {
+  transform: scale(0.96);
+  transition-duration: var(--press);
 }
 
 .cta svg {

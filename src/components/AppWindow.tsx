@@ -16,6 +16,11 @@ interface Props {
   className?: string;
 }
 
+const SPRING_CURVE =
+  "linear(0, 0.029, 0.099, 0.189, 0.286, 0.382, 0.472, 0.553, 0.626, 0.688, 0.742, 0.788, 0.826, 0.858, 0.885, 0.907, 0.925, 0.939, 0.951, 0.961, 0.969, 0.975, 0.98, 0.984, 0.987, 0.99, 0.992, 0.994, 0.995, 0.996, 0.997, 0.998, 1)";
+/** A spring without overshoot (as --spring in global.css), or a close ease-out where curves like it are not supported. */
+const SPRING = typeof CSS !== "undefined" && CSS.supports("transition-timing-function", SPRING_CURVE) ? SPRING_CURVE : "cubic-bezier(0.2, 0.85, 0.25, 1)";
+
 /**
  * The first time a window comes on screen it opens out of its dock icon, like an app launched on a
  * Mac (Web Animations, transform and opacity only). With "reduce motion" it just appears.
@@ -42,12 +47,12 @@ function useOpenFromDock(id: SectionId) {
           [
             { transform: from, opacity: 0 },
             { opacity: 1, offset: 0.45 },
-            { transform: "none", opacity: 1 }
+            { transform: "none", opacity: 1 },
           ],
-          { duration: 720, easing: "cubic-bezier(0.2, 0.85, 0.25, 1)" }
+          { duration: 760, easing: SPRING },
         );
       },
-      { threshold: 0.2 }
+      { threshold: 0.2 },
     );
     io.observe(el);
     return () => {

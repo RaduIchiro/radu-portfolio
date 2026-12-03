@@ -42,6 +42,12 @@
   background: var(--glass-hover);
 }
 
+/* the row lights up as soon as it is pressed, not on release */
+.item:active {
+  background: var(--select);
+  transition-duration: 0s;
+}
+
 .item[aria-pressed="true"],
 .item[aria-current="true"] {
   background: var(--select);

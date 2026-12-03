@@ -45,6 +45,12 @@
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--ink);
   text-decoration: none;
+  transition: transform 0.4s var(--spring-bounce);
+}
+
+.chip:active {
+  transform: scale(0.95);
+  transition-duration: var(--press);
 }
 
 .chip:hover {
@@ -72,11 +78,16 @@
   font-size: 14.5px;
   text-decoration: none;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 22px rgba(47, 111, 235, 0.3);
-  transition: transform 0.2s;
+  transition: transform 0.4s var(--spring-bounce);
 }
 
 .send:hover {
   transform: translateY(-2px);
+}
+
+.send:active {
+  transform: scale(0.96);
+  transition-duration: var(--press);
 }
 
 .send svg {

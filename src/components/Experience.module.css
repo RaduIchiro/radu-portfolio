@@ -62,6 +62,11 @@
   background: var(--glass-hover);
 }
 
+.row:active {
+  background: var(--select);
+  transition-duration: 0s;
+}
+
 .row[aria-pressed="true"] {
   background: var(--accent);
   color: #fff;

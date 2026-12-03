@@ -2,9 +2,9 @@ import { useEffect } from "react";
 import { useMediaQuery, useReducedMotion } from "./useMediaQuery";
 
 /**
- * Stiffness of the move (1/s). The move is a critically damped spring started from rest: it
- * accelerates gently, covers most of the distance in about 0.45 s, and lands exactly on the
- * section without overshoot.
+ * Stiffness of the move (1/s). The move is a critically damped spring: it covers most of the
+ * distance in about 0.45 s and lands exactly on the section without overshoot. A new move started
+ * during a move keeps the current speed, so redirecting it never jolts.
  */
 const SPRING = 8.5;
 /** Wheel distance (px) a gesture needs before it moves to the next section (a light brush is ignored). */
@@ -53,6 +53,9 @@ export function useSmoothScroll(): void {
   useEffect(() => {
     let raf = 0;
     let moving = false;
+    /* where the current move is heading, and its speed right now (px/s) */
+    let goal = 0;
+    let vel = 0;
     /* after a move: swallow the rest of the gesture (and its inertia) until a pause or a new swipe */
     let draining = false;
     let lastWheel = 0;
@@ -63,12 +66,16 @@ export function useSmoothScroll(): void {
       cancelAnimationFrame(raf);
       raf = 0;
       moving = false;
+      vel = 0;
     };
 
     const moveTo = (rawTarget: number) => {
       const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       const target = Math.max(0, Math.min(max, Math.round(rawTarget)));
+      /* start from where the page is now, at the speed it is moving */
+      const v0 = raf ? vel : 0;
       stopMove();
+      goal = target;
       const x0 = window.scrollY;
       const d0 = x0 - target;
       if (Math.abs(d0) < 1) return;
@@ -76,17 +83,21 @@ export function useSmoothScroll(): void {
         jump(target);
         return;
       }
+      const b = v0 + SPRING * d0;
       const t0 = performance.now();
       moving = true;
       const step = (now: number) => {
         const t = (now - t0) / 1000;
-        const x = target + d0 * (1 + SPRING * t) * Math.exp(-SPRING * t);
+        const decay = Math.exp(-SPRING * t);
+        const x = target + (d0 + b * t) * decay;
+        vel = (b - SPRING * (d0 + b * t)) * decay;
         const remaining = Math.abs(x - target);
         /* the last couple of pixels are imperceptible: land exactly and stop */
-        if (remaining < 2.5) {
+        if (remaining < 2.5 && Math.abs(vel) < 200) {
           jump(target);
           raf = 0;
           moving = false;
+          vel = 0;
           return;
         }
         /* near the end the page already accepts the next gesture, so it never feels stuck */
@@ -106,10 +117,11 @@ export function useSmoothScroll(): void {
       return best;
     };
 
-    /** Move one stop up or down from the stop the page is on. */
+    /** Move one stop up or down from the stop the page is on (or heading to, during a move). */
     const step = (dir: 1 | -1) => {
       const stops = restPositions();
-      const i = nearestIndex(stops);
+      const ahead = raf ? stops.indexOf(goal) : -1;
+      const i = ahead >= 0 ? ahead : nearestIndex(stops);
       const target = stops[Math.max(0, Math.min(stops.length - 1, i + dir))];
       if (target !== undefined) moveTo(target);
     };
@@ -125,7 +137,8 @@ export function useSmoothScroll(): void {
       lastWheel = now;
       lastAbs = abs;
 
-      if (moving) return;
+      /* during a move, only a new swipe counts: it carries on to the next section */
+      if (moving && !freshSwipe) return;
       if (draining) {
         if (!pause && !freshSwipe) return;
         draining = false;
@@ -149,11 +162,12 @@ export function useSmoothScroll(): void {
       const up = e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey);
       if (down || up) {
         e.preventDefault();
-        if (!moving) step(down ? 1 : -1);
+        /* a held key does not race through the page: it waits for the current move */
+        if (!(e.repeat && moving)) step(down ? 1 : -1);
       } else if (e.key === "Home" || e.key === "End") {
         e.preventDefault();
         const stops = restPositions();
-        moveTo(e.key === "Home" ? 0 : stops[stops.length - 1] ?? 0);
+        moveTo(e.key === "Home" ? 0 : (stops[stops.length - 1] ?? 0));
       }
     };
 
