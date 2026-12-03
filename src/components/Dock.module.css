@@ -73,11 +73,6 @@
   transition-duration: var(--press);
 }
 
-@media (hover: none) {
-  .app:active {
-    transform: scale(0.9);
-  }
-}
 
 /* running-app dot under the section on screen */
 .app::after {
@@ -142,5 +137,12 @@
   .app:hover + .app,
   .app:has(+ .app:hover) {
     transform: none;
+  }
+}
+
+/* on touch screens the press shows even on narrow phones (after the rule above) */
+@media (hover: none) {
+  .app:active {
+    transform: scale(0.9);
   }
 }
