@@ -36,7 +36,7 @@ function SkillPage({ group, skill, labels }: { group: SkillGroup; skill: Skill; 
           <ul className={styles.links}>
             {skill.links.map((l) => (
               <li key={l.href + l.label}>
-                <a href={l.href}>
+                <a href={l.href} {...(l.href.startsWith("#") ? {} : { target: "_blank", rel: "noopener" })}>
                   {l.label}
                   <ChevronIcon className={styles.linkChev} />
                 </a>
