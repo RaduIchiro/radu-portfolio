@@ -329,6 +329,13 @@ export const COPY: Record<Lang, Copy> = {
               ],
               links: [{ label: "My GitHub profile", href: "https://github.com/RaduIchiro" }],
             },
+            {
+              name: "Vercel",
+              about: [
+                "The service that puts my two websites online. Each time I push a change to GitHub, Vercel rebuilds the site by itself.",
+                "Every work-in-progress version also gets its own preview link, so I can check a change before it goes live.",
+              ],
+            },
             { name: "TradingView", about: ["The charting platform I use to follow the markets and read price charts."] },
             {
               name: "Interactive Brokers (IBKR)",
@@ -406,7 +413,12 @@ export const COPY: Record<Lang, Copy> = {
           items: [
             {
               name: "Chess",
-              about: ["A strategy game I play. It is about seeing several moves ahead and weighing a position before acting."],
+              note: "1430 FIDE rapid",
+              about: [
+                "A strategy game I play. It is about seeing several moves ahead and weighing a position before acting.",
+                "I am registered with the French Chess Federation, with a FIDE rapid rating of 1430.",
+              ],
+              links: [{ label: "My French Chess Federation profile", href: "https://www.echecs.asso.fr/FicheJoueur.aspx?Id=1202844" }],
             },
             {
               name: "Shogi",
@@ -626,6 +638,13 @@ export const COPY: Record<Lang, Copy> = {
               ],
               links: [{ label: "Mon profil GitHub", href: "https://github.com/RaduIchiro" }],
             },
+            {
+              name: "Vercel",
+              about: [
+                "Le service qui met mes deux sites en ligne. À chaque modification envoyée sur GitHub, Vercel reconstruit le site tout seul.",
+                "Chaque version en cours de travail a aussi son propre lien d'aperçu, pour vérifier un changement avant sa mise en ligne.",
+              ],
+            },
             { name: "TradingView", about: ["La plateforme de graphiques que j'utilise pour suivre les marchés et lire les cours."] },
             {
               name: "Interactive Brokers (IBKR)",
@@ -705,7 +724,12 @@ export const COPY: Record<Lang, Copy> = {
           items: [
             {
               name: "Échecs",
-              about: ["Un jeu de stratégie que je pratique. Il demande d'anticiper plusieurs coups et d'évaluer une position avant d'agir."],
+              note: "1430 FIDE rapide",
+              about: [
+                "Un jeu de stratégie que je pratique. Il demande d'anticiper plusieurs coups et d'évaluer une position avant d'agir.",
+                "Je suis inscrit à la Fédération française des échecs, avec un classement FIDE de 1430 en partie rapide.",
+              ],
+              links: [{ label: "Ma fiche à la Fédération française des échecs", href: "https://www.echecs.asso.fr/FicheJoueur.aspx?Id=1202844" }],
             },
             {
               name: "Shogi",
