@@ -135,6 +135,7 @@ export interface Copy {
     subject: string;
     subjectText: string;
     send: string;
+    copied: string;
     elsewhere: string;
     linkedin: string;
     cvEn: string;
@@ -322,6 +323,7 @@ export const COPY: Record<Lang, Copy> = {
       subject: "Subject:",
       subjectText: "Hello Radu",
       send: "Write to me",
+      copied: "Address copied",
       elsewhere: "Also on",
       linkedin: "LinkedIn",
       cvEn: "CV (EN)",
@@ -483,6 +485,7 @@ export const COPY: Record<Lang, Copy> = {
       subject: "Objet :",
       subjectText: "Bonjour Radu",
       send: "M'écrire",
+      copied: "Adresse copiée",
       elsewhere: "Aussi sur",
       linkedin: "LinkedIn",
       cvEn: "CV (EN)",

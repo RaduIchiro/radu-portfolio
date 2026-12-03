@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { SETTINGS } from "../content";
 import { usePrefs } from "../hooks/usePrefs";
 import { AppWindow } from "./AppWindow";
@@ -12,6 +13,16 @@ export function Contact() {
   const mailto = `mailto:${SETTINGS.email}?subject=${encodeURIComponent(c.subjectText)}`;
   const cv = lang === "fr" ? { href: SETTINGS.cvFr, label: c.cvFr } : { href: SETTINGS.cvEn, label: c.cvEn };
   const fullName = `${SETTINGS.name1} ${SETTINGS.name2}`;
+  /* a mailto link does nothing when no mail app is set up: the address is also copied, and said so */
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const id = setTimeout(() => setCopied(false), 3500);
+    return () => clearTimeout(id);
+  }, [copied]);
+  const copy = () => {
+    navigator.clipboard?.writeText(SETTINGS.email).then(() => setCopied(true), () => {});
+  };
 
   return (
     <>
@@ -21,7 +32,7 @@ export function Contact() {
             <div>
               <dt>{c.to}</dt>
               <dd>
-                <a href={mailto} className={styles.chip}>
+                <a href={mailto} className={styles.chip} onClick={copy}>
                   <span className={styles.chipName}>{fullName} </span>&lt;{SETTINGS.email}&gt;
                 </a>
               </dd>
@@ -32,10 +43,15 @@ export function Contact() {
             </div>
           </dl>
           <p className={styles.body}>{c.intro}</p>
-          <a className={styles.send} href={mailto}>
-            <MailIcon />
-            {c.send}
-          </a>
+          <div className={styles.sendRow}>
+            <a className={styles.send} href={mailto} onClick={copy}>
+              <MailIcon />
+              {c.send}
+            </a>
+            <span className={styles.copied} data-show={copied || undefined} role="status">
+              {copied ? `✓ ${c.copied} · ${SETTINGS.email}` : ""}
+            </span>
+          </div>
         </div>
 
         <div className={styles.elsewhere}>

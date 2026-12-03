@@ -155,3 +155,28 @@
     display: none;
   }
 }
+
+.sendRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 4px;
+}
+
+.sendRow .send {
+  margin-right: 0;
+}
+
+.copied {
+  margin: 0 18px 10px;
+  font-size: 13.5px;
+  color: var(--muted);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.copied[data-show] {
+  opacity: 1;
+  transform: none;
+}
