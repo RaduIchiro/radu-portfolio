@@ -149,7 +149,7 @@ export const SETTINGS: Settings = {
   name2: "Serban Nakamura",
   initials: "RN",
   email: "radu.ichiro@gmail.com",
-  linkedin: "https://www.linkedin.com/in/radu-ichiro-%C8%99erban-nakamura-117740278",
+  linkedin: "https://www.linkedin.com/in/radu-ichiro-serban-nakamura-117740278/",
   investmentsUrl: "https://radu-investments.vercel.app",
   photo: "/portrait.jpg",
   cvEn: "",
