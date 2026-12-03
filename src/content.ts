@@ -44,6 +44,10 @@ export interface Experience {
 export interface Skill {
   name: string;
   note?: string;
+  /** The skill's own page (opened from the Settings list); the first paragraph is also its hover preview */
+  about: string[];
+  /** Where to see it on the site, or elsewhere */
+  links?: { label: string; href: string }[];
 }
 
 export interface SkillGroup {
@@ -98,7 +102,7 @@ export interface Copy {
     glanceTitle: string;
     unlock: string;
     /** Notification that slides down on the lock screen and leads to the Mail app */
-    notice: { app: string; when: string; text: string };
+    notice: { app: string; when: string; hint: string };
   };
   about: {
     title: string;
@@ -120,7 +124,17 @@ export interface Copy {
     preview: string;
     items: Experience[];
   };
-  skills: { title: string; intro: string; groups: SkillGroup[] };
+  skills: {
+    title: string;
+    intro: string;
+    groups: SkillGroup[];
+    /** Hover preview: how to open the full page */
+    more: string;
+    /** Back button of a skill's page */
+    back: string;
+    /** Heading above a skill page's links */
+    seeAlso: string;
+  };
   education: {
     title: string;
     route: string;
@@ -200,7 +214,7 @@ export const COPY: Record<Lang, Copy> = {
       widgetSub: "Local time",
       glanceTitle: "At a glance",
       unlock: "Scroll to unlock",
-      notice: { app: "Mail", when: "now", text: "Hello 👋 Want to talk? Write to me." }
+      notice: { app: "Mail", when: "now", hint: "Tap the notification to find my email" }
     },
     about: {
       title: "Three countries, three languages",
@@ -269,38 +283,162 @@ export const COPY: Record<Lang, Copy> = {
     },
     skills: {
       title: "Skills",
-      intro: "What I bring to a team.",
+      intro: "What I bring to a team. Click a skill to open its page.",
+      more: "Click to open",
+      back: "Skills",
+      seeAlso: "See it on the site",
       groups: [
         {
           title: "Languages",
           ink: "blue",
           items: [
-            { name: "French", note: "Native" },
-            { name: "Romanian", note: "Native" },
-            { name: "English", note: "B2 · TOEFL" }
+            {
+              name: "French",
+              note: "Native",
+              about: [
+                "My native language. I was schooled in French from childhood, at the Lycée français Anna de Noailles in Bucharest, then at secondary school in Paris (École Pascal, Collège Sévigné)."
+              ],
+              links: [{ label: "Where I studied", href: "#education" }]
+            },
+            {
+              name: "Romanian",
+              note: "Native",
+              about: ["My other native language, the one of my childhood in Bucharest. I am a Romanian as well as a French citizen."],
+              links: [{ label: "Where I studied", href: "#education" }]
+            },
+            {
+              name: "English",
+              note: "B2 · TOEFL",
+              about: [
+                "B2 level, certified by the TOEFL.",
+                "I used it every day for eight months at Maison Scheffer, handling check-in and check-out for an international clientele."
+              ],
+              links: [{ label: "Experience", href: "#experience" }]
+            }
           ]
         },
         {
           title: "Tools",
           ink: "yellow",
-          items: [{ name: "Excel" }, { name: "PowerPoint" }, { name: "Interactive Brokers" }, { name: "TradingView" }]
+          items: [
+            { name: "Excel", about: ["The spreadsheet I use to organise data and run calculations."] },
+            { name: "PowerPoint", about: ["The software I use to build presentations."] },
+            {
+              name: "Interactive Brokers",
+              about: [
+                "The broker of my personal portfolio. I opened and run the account myself: fixed monthly contributions, and limit orders only.",
+                "Each month, the account's exports are turned into the figures of my investment site (percentages only)."
+              ],
+              links: [{ label: "See the portfolio", href: SETTINGS.investmentsUrl }]
+            },
+            { name: "TradingView", about: ["The charting platform I use to follow the markets and read price charts."] }
+          ]
         },
         {
           title: "Business & finance",
           ink: "green",
           items: [
-            { name: "Case studies", note: "NUCB" },
-            { name: "Accounting basics", note: "NUCB" },
-            { name: "Portfolio building", note: "Practice" }
+            {
+              name: "Case studies",
+              note: "NUCB",
+              about: ["Analysing real business situations and arguing for a decision, as part of the Global BBA at NUCB."],
+              links: [{ label: "Where I studied", href: "#education" }]
+            },
+            {
+              name: "Accounting basics",
+              note: "NUCB",
+              about: ["The basics of accounting, learned as part of the Global BBA at NUCB."],
+              links: [{ label: "Where I studied", href: "#education" }]
+            },
+            {
+              name: "Portfolio building",
+              note: "Practice",
+              about: [
+                "I run my own long-term portfolio, for a 5 to 10-year horizon: a diversified ETF core, fixed monthly contributions and rules written down before every decision.",
+                "Results are published every month, in percentages, on a dedicated site."
+              ],
+              links: [
+                { label: "See the portfolio", href: SETTINGS.investmentsUrl },
+                { label: "Experience", href: "#experience" }
+              ]
+            }
           ]
         },
         {
           title: "People skills",
           ink: "lilac",
           items: [
-            { name: "Customer relations", note: "Maison Scheffer" },
-            { name: "Discipline", note: "Republican Guard" },
-            { name: "Adaptability", note: "3 countries" }
+            {
+              name: "Customer relations",
+              note: "Maison Scheffer",
+              about: [
+                "For eight months I welcomed the guests of a guesthouse: check-in and check-out in English for an international clientele, and the guesthouse's social media."
+              ],
+              links: [{ label: "Experience", href: "#experience" }]
+            },
+            {
+              name: "Discipline",
+              note: "Republican Guard",
+              about: [
+                "Cadet of the French Republican Guard in 2023 – 2024: official state ceremonies, including the welcome ceremony for the state visit of U.S. President Joe Biden to France in June 2024."
+              ],
+              links: [{ label: "Experience", href: "#experience" }]
+            },
+            {
+              name: "Adaptability",
+              note: "3 countries",
+              about: ["I grew up between Bucharest and Paris and now study in Nagoya, Japan. Three countries, each time a new city and a new school."],
+              links: [{ label: "Where I studied", href: "#education" }]
+            }
+          ]
+        },
+        {
+          title: "Strategy games",
+          ink: "pink",
+          items: [
+            {
+              name: "Chess",
+              about: ["A strategy game I play. It is about seeing several moves ahead and weighing a position before acting."]
+            },
+            {
+              name: "Shogi",
+              about: [
+                "Japanese chess, which I also play. Its twist: captured pieces change sides and can be dropped back on the board, so a game can turn at any moment."
+              ]
+            }
+          ]
+        },
+        {
+          title: "AI · Claude",
+          ink: "lilac",
+          items: [
+            {
+              name: "Claude Code",
+              note: "2 live sites",
+              about: [
+                "I designed and put online this portfolio and my investment site with Claude Code, without writing the code myself.",
+                "I write the brief, check every version on a preview link, and decide myself when it goes live."
+              ],
+              links: [{ label: "See the investment site", href: SETTINGS.investmentsUrl }]
+            },
+            {
+              name: "Claude skills",
+              note: "Custom",
+              about: [
+                "I create skills: reusable instructions that teach Claude a job in several steps, for example a business-idea research that goes all the way to a ranked shortlist and a test plan."
+              ]
+            },
+            {
+              name: "Connectors (MCP)",
+              about: ["I connect Claude to my tools so it works with real data: Interactive Brokers for the portfolio, GitHub and Vercel to publish my sites."]
+            },
+            {
+              name: "Clear briefs",
+              note: "Method",
+              about: [
+                "I write instructions that can be checked: the goal, the rules to respect (security, accessibility, nothing made up) and the checks to run before anything is approved."
+              ]
+            }
           ]
         }
       ]
@@ -311,7 +449,7 @@ export const COPY: Record<Lang, Copy> = {
       cities: ["Bucharest", "Paris", "Nagoya"],
       items: [
         { city: 2, when: "2026 – present", title: "Global BBA", org: "Nagoya University of Commerce & Business (NUCB), Japan" },
-        { city: 1, when: "2024 – 2026", title: "French Baccalauréat", org: "École Pascal (Paris 16e) · Collège Sévigné (Paris 5e)" },
+        { city: 1, when: "2016 – 2026", title: "French Baccalauréat", org: "École Pascal (Paris 16e) · Collège Sévigné (Paris 5e)" },
         { city: 0, when: "Until 2016", title: "Primary school", org: "Lycée français Anna de Noailles, Bucharest" }
       ]
     },
@@ -362,7 +500,7 @@ export const COPY: Record<Lang, Copy> = {
       widgetSub: "Heure locale",
       glanceTitle: "En bref",
       unlock: "Faites défiler pour déverrouiller",
-      notice: { app: "Mail", when: "maintenant", text: "Bonjour 👋 On en parle ? Écrivez-moi." }
+      notice: { app: "Mail", when: "maintenant", hint: "Appuyez sur la notification pour trouver mon e-mail" }
     },
     about: {
       title: "Trois pays, trois langues",
@@ -431,38 +569,162 @@ export const COPY: Record<Lang, Copy> = {
     },
     skills: {
       title: "Compétences",
-      intro: "Ce que j'apporte à une équipe.",
+      intro: "Ce que j'apporte à une équipe. Cliquez sur une compétence pour ouvrir sa page.",
+      more: "Cliquez pour ouvrir",
+      back: "Compétences",
+      seeAlso: "À voir sur le site",
       groups: [
         {
           title: "Langues",
           ink: "blue",
           items: [
-            { name: "Français", note: "Maternelle" },
-            { name: "Roumain", note: "Maternelle" },
-            { name: "Anglais", note: "B2 · TOEFL" }
+            {
+              name: "Français",
+              note: "Maternelle",
+              about: [
+                "Ma langue maternelle. J'ai été scolarisé en français dès l'enfance, au Lycée français Anna de Noailles de Bucarest, puis au lycée à Paris (École Pascal, Collège Sévigné)."
+              ],
+              links: [{ label: "Où j'ai étudié", href: "#education" }]
+            },
+            {
+              name: "Roumain",
+              note: "Maternelle",
+              about: ["Mon autre langue maternelle, celle de mon enfance à Bucarest. Je suis citoyen roumain comme français."],
+              links: [{ label: "Où j'ai étudié", href: "#education" }]
+            },
+            {
+              name: "Anglais",
+              note: "B2 · TOEFL",
+              about: [
+                "Niveau B2, attesté par le TOEFL.",
+                "Je l'ai pratiqué tous les jours pendant huit mois à la Maison Scheffer, en accueillant les arrivées et les départs d'une clientèle internationale."
+              ],
+              links: [{ label: "Expériences", href: "#experience" }]
+            }
           ]
         },
         {
           title: "Outils",
           ink: "yellow",
-          items: [{ name: "Excel" }, { name: "PowerPoint" }, { name: "Interactive Brokers" }, { name: "TradingView" }]
+          items: [
+            { name: "Excel", about: ["Le tableur que j'utilise pour organiser des données et faire des calculs."] },
+            { name: "PowerPoint", about: ["Le logiciel que j'utilise pour construire des présentations."] },
+            {
+              name: "Interactive Brokers",
+              about: [
+                "Le courtier de mon portefeuille personnel. J'ai ouvert et je gère moi-même le compte : versements mensuels fixes, ordres à cours limité uniquement.",
+                "Chaque mois, les exports du compte deviennent les chiffres de mon site d'investissement (en pourcentages uniquement)."
+              ],
+              links: [{ label: "Voir le portefeuille", href: SETTINGS.investmentsUrl }]
+            },
+            { name: "TradingView", about: ["La plateforme de graphiques que j'utilise pour suivre les marchés et lire les cours."] }
+          ]
         },
         {
           title: "Business et finance",
           ink: "green",
           items: [
-            { name: "Études de cas", note: "NUCB" },
-            { name: "Bases de compta", note: "NUCB" },
-            { name: "Gestion de portefeuille", note: "Pratique" }
+            {
+              name: "Études de cas",
+              note: "NUCB",
+              about: ["Analyser des situations réelles d'entreprise et défendre une décision, dans le cadre du Global BBA à la NUCB."],
+              links: [{ label: "Où j'ai étudié", href: "#education" }]
+            },
+            {
+              name: "Bases de compta",
+              note: "NUCB",
+              about: ["Les bases de la comptabilité, apprises dans le cadre du Global BBA à la NUCB."],
+              links: [{ label: "Où j'ai étudié", href: "#education" }]
+            },
+            {
+              name: "Gestion de portefeuille",
+              note: "Pratique",
+              about: [
+                "Je gère mon propre portefeuille long terme, sur un horizon de 5 à 10 ans : un socle d'ETF diversifiés, des versements mensuels fixes et des règles écrites avant chaque décision.",
+                "Les résultats sont publiés chaque mois, en pourcentages, sur un site dédié."
+              ],
+              links: [
+                { label: "Voir le portefeuille", href: SETTINGS.investmentsUrl },
+                { label: "Expériences", href: "#experience" }
+              ]
+            }
           ]
         },
         {
           title: "Compétences humaines",
           ink: "lilac",
           items: [
-            { name: "Relation client", note: "Maison Scheffer" },
-            { name: "Discipline", note: "Garde républicaine" },
-            { name: "Adaptabilité", note: "3 pays" }
+            {
+              name: "Relation client",
+              note: "Maison Scheffer",
+              about: [
+                "Pendant huit mois, j'ai accueilli les clients d'une maison d'hôtes : arrivées et départs en anglais pour une clientèle internationale, et réseaux sociaux de la maison."
+              ],
+              links: [{ label: "Expériences", href: "#experience" }]
+            },
+            {
+              name: "Discipline",
+              note: "Garde républicaine",
+              about: [
+                "Cadet de la Garde républicaine en 2023 – 2024 : cérémonies officielles de l'État, dont la cérémonie d'accueil de la visite d'État du président américain Joe Biden en France, en juin 2024."
+              ],
+              links: [{ label: "Expériences", href: "#experience" }]
+            },
+            {
+              name: "Adaptabilité",
+              note: "3 pays",
+              about: ["J'ai grandi entre Bucarest et Paris, et j'étudie maintenant à Nagoya, au Japon. Trois pays, et à chaque fois une nouvelle ville et une nouvelle école."],
+              links: [{ label: "Où j'ai étudié", href: "#education" }]
+            }
+          ]
+        },
+        {
+          title: "Jeux de stratégie",
+          ink: "pink",
+          items: [
+            {
+              name: "Échecs",
+              about: ["Un jeu de stratégie que je pratique. Il demande d'anticiper plusieurs coups et d'évaluer une position avant d'agir."]
+            },
+            {
+              name: "Shogi",
+              about: [
+                "Les échecs japonais, que je pratique aussi. Leur particularité : les pièces capturées changent de camp et peuvent être reposées sur le plateau, si bien qu'une partie peut basculer à tout moment."
+              ]
+            }
+          ]
+        },
+        {
+          title: "IA · Claude",
+          ink: "lilac",
+          items: [
+            {
+              name: "Claude Code",
+              note: "2 sites en ligne",
+              about: [
+                "J'ai conçu et mis en ligne ce portfolio et mon site d'investissement avec Claude Code, sans écrire le code moi-même.",
+                "J'écris le cahier des charges, je vérifie chaque version sur un lien d'aperçu et je décide moi-même de la mise en ligne."
+              ],
+              links: [{ label: "Voir le site d'investissement", href: SETTINGS.investmentsUrl }]
+            },
+            {
+              name: "Skills Claude",
+              note: "Sur mesure",
+              about: [
+                "Je crée des skills : des consignes réutilisables qui apprennent à Claude un travail en plusieurs étapes, par exemple une recherche d'idées de business qui va jusqu'à un classement et un plan de test."
+              ]
+            },
+            {
+              name: "Connecteurs (MCP)",
+              about: ["Je relie Claude à mes outils pour qu'il travaille avec de vraies données : Interactive Brokers pour le portefeuille, GitHub et Vercel pour publier mes sites."]
+            },
+            {
+              name: "Consignes claires",
+              note: "Méthode",
+              about: [
+                "J'écris des consignes vérifiables : le but, les règles à respecter (sécurité, accessibilité, rien d'inventé) et les vérifications à faire avant de valider."
+              ]
+            }
           ]
         }
       ]
@@ -473,7 +735,7 @@ export const COPY: Record<Lang, Copy> = {
       cities: ["Bucarest", "Paris", "Nagoya"],
       items: [
         { city: 2, when: "2026 – aujourd'hui", title: "Global BBA", org: "Nagoya University of Commerce & Business (NUCB), Japon" },
-        { city: 1, when: "2024 – 2026", title: "Baccalauréat", org: "École Pascal (Paris 16e) · Collège Sévigné (Paris 5e)" },
+        { city: 1, when: "2016 – 2026", title: "Baccalauréat", org: "École Pascal (Paris 16e) · Collège Sévigné (Paris 5e)" },
         { city: 0, when: "Jusqu'en 2016", title: "École primaire", org: "Lycée français Anna de Noailles, Bucarest" }
       ]
     },

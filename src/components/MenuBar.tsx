@@ -2,13 +2,15 @@ import { useEffect, useState } from "react";
 import { SETTINGS } from "../content";
 import { usePrefs } from "../hooks/usePrefs";
 import { clickOn, Hint } from "./Hint";
-import { ArrowRightIcon, MoonIcon, PauseIcon, PlayIcon, SunIcon } from "./Icons";
+import { MoonIcon, PauseIcon, PlayIcon, SunIcon } from "./Icons";
 import styles from "./MenuBar.module.css";
 
 /** Time in Nagoya, refreshed every 20 seconds (text only, no animation). */
 function useNagoyaTime(lang: string): string {
   const fmt = () =>
-    new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tokyo" }).format(new Date());
+    new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tokyo" }).format(
+      new Date(),
+    );
   const [time, setTime] = useState(fmt);
   useEffect(() => {
     setTime(fmt());
@@ -18,7 +20,7 @@ function useNagoyaTime(lang: string): string {
   return time;
 }
 
-/** The thin menu bar of the desktop: monogram, name, link to the portfolio, pause, language, theme, clock. */
+/** The thin menu bar of the desktop: monogram, name, pause, language, theme, clock. */
 export function MenuBar() {
   const { t, lang, theme, paused, toggleLang, toggleTheme, togglePaused } = usePrefs();
   const time = useNagoyaTime(lang);
@@ -29,12 +31,6 @@ export function MenuBar() {
           {SETTINGS.initials}
         </a>
         <span className={styles.app}>{t.appName}</span>
-        <span className={styles.slot}>
-          <a className={styles.back} href={SETTINGS.investmentsUrl} aria-label={t.investments}>
-            <span>{t.investmentsShort}</span>
-            <ArrowRightIcon />
-          </a>
-        </span>
       </div>
       <div className={styles.right}>
         <span className={styles.slot}>
@@ -50,14 +46,28 @@ export function MenuBar() {
             {paused ? <PlayIcon /> : <PauseIcon />}
           </button>
           {!paused && (
-            <Hint id="pause" priority={1} whenSection="about" align="end" text={t.hints.pause.text} action={{ label: t.hints.pause.action, run: clickOn('[data-control="pause"]') }} />
+            <Hint
+              id="pause"
+              priority={1}
+              whenSection="about"
+              align="end"
+              text={t.hints.pause.text}
+              action={{ label: t.hints.pause.action, run: clickOn('[data-control="pause"]') }}
+            />
           )}
         </span>
         <span className={styles.slot}>
           <button className={styles.tool} type="button" onClick={toggleLang} aria-label={t.langLabel} lang={lang === "en" ? "fr" : "en"} data-control="lang">
             {t.langButton}
           </button>
-          <Hint id="lang" priority={0} delay={2500} align="end" text={t.hints.lang.text} action={{ label: t.hints.lang.action, run: clickOn('[data-control="lang"]') }} />
+          <Hint
+            id="lang"
+            priority={0}
+            delay={2500}
+            align="end"
+            text={t.hints.lang.text}
+            action={{ label: t.hints.lang.action, run: clickOn('[data-control="lang"]') }}
+          />
         </span>
         <span className={styles.slot}>
           <button

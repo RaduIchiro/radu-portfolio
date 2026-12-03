@@ -39,19 +39,6 @@
   font-weight: 600;
 }
 
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.back:hover {
-  color: var(--accent);
-}
-
-.back svg,
 .tool svg {
   width: 14px;
   height: 14px;

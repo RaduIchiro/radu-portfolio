@@ -128,12 +128,83 @@
   }
 }
 
+/* the notification and its hint bubble */
+.noticeWrap {
+  position: relative;
+  width: min(380px, 100%);
+}
+
+/* hint bubble beside the notification, pointing at it; shown for 3 seconds */
+.noticeHint {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 14px);
+  z-index: 3;
+  width: max-content;
+  max-width: 220px;
+  margin: 0;
+  padding: 8px 13px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  box-shadow: 0 8px 22px rgba(47, 111, 235, 0.3);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-8px, -50%) scale(0.92);
+  transform-origin: left center;
+  transition: opacity 0.3s, transform 0.5s var(--spring);
+}
+
+.noticeHint[data-show] {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* the little point towards the notification */
+.noticeHint::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -5px;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border-radius: 2px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+/* not enough room beside it: the bubble goes under the notification, pointing up */
+@media (max-width: 900px) {
+  .noticeHint {
+    top: calc(100% + 12px);
+    left: 50%;
+    max-width: min(300px, 90vw);
+    text-align: center;
+    transform: translate(-50%, -6px) scale(0.92);
+    transform-origin: center top;
+  }
+
+  .noticeHint[data-show] {
+    transform: translate(-50%, 0);
+  }
+
+  .noticeHint::before {
+    top: -5px;
+    left: 50%;
+    margin: 0 0 0 -5.5px;
+  }
+}
+
 /* notification banner: slides down from the top a moment after the page opens */
 .notice {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: min(380px, 100%);
+  width: 100%;
   padding: 12px 16px;
   border-radius: 22px;
   background: var(--glass-strong);

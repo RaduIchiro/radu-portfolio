@@ -91,6 +91,16 @@ export function Hero() {
   const reduced = useReducedMotion();
   const tour = roomy && !reduced;
   const fullName = `${SETTINGS.name1} ${SETTINGS.name2}`;
+  /* the hint beside the notification: in 2.5 s after the page opens (the notification has landed), out 3 s later */
+  const [hint, setHint] = useState(false);
+  useEffect(() => {
+    const on = window.setTimeout(() => setHint(true), 2500);
+    const off = window.setTimeout(() => setHint(false), 5500);
+    return () => {
+      window.clearTimeout(on);
+      window.clearTimeout(off);
+    };
+  }, []);
 
   return (
     <section ref={ref} id="home" className={cx(styles.lock, live && "live")} aria-labelledby="hero-title">
@@ -102,17 +112,22 @@ export function Hero() {
       </div>
       {tour && <Tour scope={ref} running={live && !paused} />}
       <div ref={innerRef} className={cx("wrap", styles.inner)}>
-        <a className={styles.notice} href="#contact">
-          <AppIcon id="contact" className={styles.noticeIcon} />
-          <span className={styles.noticeText}>
-            <span className={styles.noticeHead}>
-              <b>{t.hero.notice.app}</b>
-              <span>{t.hero.notice.when}</span>
+        <div className={styles.noticeWrap}>
+          <a className={styles.notice} href="#contact">
+            <AppIcon id="contact" className={styles.noticeIcon} />
+            <span className={styles.noticeText}>
+              <span className={styles.noticeHead}>
+                <b>{t.hero.notice.app}</b>
+                <span>{t.hero.notice.when}</span>
+              </span>
+              <span className={styles.noticeFrom}>{fullName}</span>
             </span>
-            <span className={styles.noticeFrom}>{fullName}</span>
-            <span>{t.hero.notice.text}</span>
-          </span>
-        </a>
+          </a>
+          {/* a hint next to the notification, shown for 3 seconds once it has landed */}
+          <p className={styles.noticeHint} data-show={hint ? "" : undefined} role="status">
+            {hint ? t.hero.notice.hint : ""}
+          </p>
+        </div>
 
         <div className={styles.clock}>
           <p className={styles.date}>

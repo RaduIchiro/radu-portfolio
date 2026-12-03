@@ -1,8 +1,18 @@
+/* the list and the opened page share this box, so the page can cover the list */
+.stage {
+  position: relative;
+  margin-top: 22px;
+}
+
 .groups {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px 18px;
-  margin-top: 22px;
+  transition: opacity 0.3s;
+}
+
+.stage[data-open] .groups {
+  opacity: 0;
 }
 
 .group {
@@ -34,18 +44,44 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
-.list li {
+.list li + li {
+  border-top: 1px solid var(--line);
+}
+
+/* each skill is a button that opens its page */
+.row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  width: 100%;
   min-height: 44px;
-  padding: 8px 14px;
+  padding: 8px 10px 8px 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   font-size: 14.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s;
 }
 
-.list li + li {
-  border-top: 1px solid var(--line);
+.row:active {
+  background: var(--select);
+  transition-duration: var(--press);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: color-mix(in srgb, var(--select) 60%, transparent);
+  }
 }
 
 .name {
@@ -61,14 +97,266 @@
   border-radius: 50%;
 }
 
+.right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .note {
   font-size: 13px;
   color: var(--muted);
   text-align: right;
 }
 
+.chev {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+  transition: transform 0.35s var(--spring);
+}
+
+@media (hover: hover) {
+  .row:hover .chev {
+    transform: translateX(2px);
+  }
+}
+
+/* hover preview */
+.peek {
+  position: absolute;
+  z-index: 4;
+  width: min(300px, 80%);
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.18),
+    0 2px 6px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+  transform: translateY(calc(-100% - 8px));
+  transform-origin: 30px bottom;
+  animation: peek-in 0.32s var(--spring) both;
+}
+
+.peek[data-below] {
+  transform: translateY(8px);
+  transform-origin: 30px top;
+}
+
+@keyframes peek-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+.peekName {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.peekName span {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.peekText {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.peekMore {
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+/* the skill's page */
+.page {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  min-height: 100%;
+  overflow: auto;
+  padding: 6px 4px 10px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transform-origin: 0 0;
+}
+
+.page > div {
+  padding: 4px 14px 14px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 36px;
+  margin: 0 0 12px -8px;
+  padding: 4px 10px 4px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    transform 0.3s var(--spring-bounce);
+}
+
+.back:active {
+  transform: scale(0.96);
+  transition-duration: var(--press);
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .back:hover {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+}
+
+.backChev {
+  width: 18px;
+  height: 18px;
+  transform: scaleX(-1);
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  color: var(--hl-ink);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.title {
+  margin: 2px 0 6px;
+  font-size: 24px;
+  line-height: 1.15;
+  outline: none;
+}
+
+.chip {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--select);
+  font-size: 12.5px;
+}
+
+.card {
+  padding: 4px 16px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.card p {
+  margin: 12px 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.subhead {
+  margin: 18px 0 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.links li + li {
+  border-top: 1px solid var(--line);
+}
+
+.links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 8px 10px 8px 14px;
+  color: var(--accent);
+  font-size: 14.5px;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.links a:active {
+  background: var(--select);
+  transition-duration: var(--press);
+}
+
+.links a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+
+.linkChev {
+  width: 15px;
+  height: 15px;
+}
+
 @media (max-width: 1080px) {
   .groups {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peek {
+    animation-name: peek-fade;
+  }
+
+  @keyframes peek-fade {
+    from {
+      opacity: 0;
+    }
   }
 }
