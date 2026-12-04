@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import land from "../data/land.json";
+import faceMap from "../data/face.json";
 import type { GlobePose } from "../data/globePoses";
 import { GLOBE_VIEW, PLACES, ROUTE, type PlaceId } from "../data/places";
 import { useGlobeTour } from "../hooks/useGlobeTour";
@@ -46,6 +47,20 @@ const isLand = (lat: number, lon: number) => {
   const c = (((Math.floor(lon + 180) % land.w) + land.w) % land.w) | 0;
   const i = r * land.w + c;
   return ((LAND[i >> 3] ?? 0) >> (i & 7)) & 1;
+};
+
+/* Radu's portrait (data/face.json, made from a photo): brightness, then a mask of the head and collar */
+const FACE_N = faceMap.n;
+const FACE = (() => {
+  const bin = atob(faceMap.bits);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+})();
+/* a fixed random number per character cell, and one that changes 16 times a second for the scramble */
+const hash = (a: number, b: number, c = 0) => {
+  const x = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
+  return x - Math.floor(x);
 };
 
 function arcPoints(a: V3, b: V3, n = 72): V3[] {
@@ -235,6 +250,7 @@ export function GlobeBackground() {
           opacity: p.opacity + (q.opacity - p.opacity) * k,
           grid: p.grid + (q.grid - p.grid) * k,
           focus: k < 0.5 ? p.focus : q.focus,
+          face: (p.face ?? 0) + ((q.face ?? 0) - (p.face ?? 0)) * k,
         };
         near = k < 0.5 ? prev : cur;
       }
@@ -319,6 +335,9 @@ export function GlobeBackground() {
       const gw = cw * dpr;
       const gh = chh * dpr;
       const net = pose.grid;
+      const F = pose.face ?? 0;
+      const lightTheme = themeRef.current === "light";
+      const tick = Math.floor(now / 60);
       /* the character grid is anchored to the globe's centre, so the whole globe glides with sub-pixel
          precision when it moves between sections (a grid fixed to the window made it step cell by cell) */
       const rN = Math.ceil(R / chh) + 1;
@@ -344,9 +363,11 @@ export function GlobeBackground() {
           const wz = -nx * sl + z1 * cl;
           const la = Math.asin(Math.max(-1, Math.min(1, wy))) / RAD;
           const lo = Math.atan2(wx, wz) / RAD;
-          let g: number;
-          let ai: number;
-          if (isLand(la, lo)) {
+          let g = -1;
+          let ai = 0;
+          if (F >= 0.999) {
+            /* fully morphed: no Earth to compute */
+          } else if (isLand(la, lo)) {
             const b = 0.14 + 0.86 * lam;
             g = Math.min(RAMP.length - 1, Math.round(b * (RAMP.length - 1)));
             ai = Math.min(ALPHAS.length - 1, Math.floor((0.25 + 0.75 * lam) * ALPHAS.length));
@@ -360,8 +381,31 @@ export function GlobeBackground() {
             } else if (band <= 0.75) {
               g = RAMP.length;
               ai = lam > 0.55 ? 1 : 0;
-            } else continue;
+            }
           }
+          if (F > 0.001) {
+            /* the morph: each cell switches from Earth to face at its own moment, scrambling on the way */
+            const h = hash(r, c);
+            const k = reduced ? (F >= 0.5 ? 1 : 0) : Math.min(1, Math.max(0, (F - h * 0.55) / 0.45));
+            if (k > 0) {
+              const fi = Math.min(FACE_N - 1, Math.floor((nx + 1) * 0.5 * FACE_N)) + Math.min(FACE_N - 1, Math.floor((1 - ny) * 0.5 * FACE_N)) * FACE_N;
+              const v = FACE[fi]! / 255;
+              const fm = 0.3 + 0.7 * (FACE[FACE_N * FACE_N + fi]! / 255);
+              const b = (lightTheme ? 1 - v : v) * fm;
+              const sc = k < 1 ? hash(r, c, tick) : 1;
+              if (sc < Math.sin(Math.PI * k) * 0.3) {
+                g = Math.floor(hash(c, r, tick) * RAMP.length);
+                ai = 1;
+              } else if (k >= 0.5) {
+                if (b < 0.1) g = -1;
+                else {
+                  g = Math.min(RAMP.length - 1, Math.floor(b * RAMP.length));
+                  ai = Math.min(ALPHAS.length - 1, Math.floor(b * ALPHAS.length + 0.35));
+                }
+              }
+            }
+          }
+          if (g < 0) continue;
           ctx.drawImage(atlas, g * gw, ai * gh, gw, gh, Math.round((px - cw / 2) * dpr), Math.round((py - chh / 2) * dpr), gw, gh);
         }
       }
@@ -369,10 +413,11 @@ export function GlobeBackground() {
       /* the route */
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.lineCap = "round";
+      const earth = 1 - smooth(F * 1.6);
       const moving = !reduced && !pausedRef.current;
       LEGS.forEach((leg, k) => {
         const p = reduced ? 1 : ease3((el - ARC_START - k * ARC_LEG) / ARC_LEG);
-        if (p <= 0) return;
+        if (p <= 0 || earth < 0.01) return;
         const n = Math.max(1, Math.round(p * (leg.pts.length - 1)));
         const h = hotRef.current;
         const lit = frame.routeLit || frame.leg?.k === k || (h >= 0 && (leg.b === h || (leg.a === h && !LEGS.some((l) => l.b === h))));
@@ -380,7 +425,7 @@ export function GlobeBackground() {
         ctx.lineDashOffset = moving ? -(((el / 1000) * 14) % 9) : 0;
         ctx.strokeStyle = RED;
         ctx.lineWidth = lit ? 2 : 1.3;
-        ctx.globalAlpha = alpha * (lit ? 1 : 0.6);
+        ctx.globalAlpha = alpha * earth * (lit ? 1 : 0.6);
         ctx.shadowColor = RED;
         ctx.shadowBlur = lit ? 10 : 3;
         ctx.beginPath();
@@ -401,7 +446,7 @@ export function GlobeBackground() {
           const q = project(leg.pts[Math.round(frame.leg.t * (leg.pts.length - 1))]!, lat, lon);
           if (q.z > -0.05 || q.out) {
             ctx.setLineDash([]);
-            ctx.globalAlpha = alpha;
+            ctx.globalAlpha = alpha * earth;
             ctx.shadowBlur = 18;
             ctx.fillStyle = "#ffd5d5";
             ctx.beginPath();
@@ -415,7 +460,7 @@ export function GlobeBackground() {
       ctx.setLineDash([]);
 
       /* markers */
-      const mAlpha = Math.min(1, alpha * 1.7);
+      const mAlpha = Math.min(1, alpha * 1.7) * earth;
       const focusIdx = typeof pose.focus === "string" && pose.focus !== "tour" && pose.focus !== "overview" ? placeIndex(pose.focus) : -1;
       CITY_VECS.forEach((w, i) => {
         const mk = markerRefs.current[i];

@@ -16,6 +16,8 @@ export interface GlobePose {
   opacity: number;
   grid: number;
   focus: Focus;
+  /** 0: the Earth; 1: the globe has rearranged its characters into Radu's face (Skills) */
+  face?: number;
 }
 
 export type PoseId = "home" | "about" | "experience" | "skills" | "education" | "contact";
@@ -30,8 +32,8 @@ export const POSES: Record<Exclude<PoseId, "home">, { desktop: GlobePose; narrow
     narrow: { x: 0.5, y: 0.5, size: 1.05, opacity: 0.16, grid: 0.2, focus: "overview" },
   },
   skills: {
-    desktop: { x: 0.9, y: 0.84, size: 0.36, opacity: 0.6, grid: 1, focus: "overview" },
-    narrow: { x: 0.85, y: 0.86, size: 0.5, opacity: 0.3, grid: 1, focus: "overview" },
+    desktop: { x: 0.71, y: 0.5, size: 0.86, opacity: 0.7, grid: 0.5, focus: "overview", face: 1 },
+    narrow: { x: 0.5, y: 0.46, size: 1.05, opacity: 0.32, grid: 0.5, focus: "overview", face: 1 },
   },
   education: {
     desktop: { x: 0.2, y: 0.55, size: 0.72, opacity: 0.38, grid: 0.25, focus: "nagoya" },
