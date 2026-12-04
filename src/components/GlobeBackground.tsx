@@ -6,6 +6,7 @@ import { useGlobeTour } from "../hooks/useGlobeTour";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx } from "../lib/css";
 import { globeBus } from "../lib/globeBus";
+import { onTick } from "../lib/ticker";
 import type { Mode } from "../lib/globeTour";
 import { latLon, norm, RAD, toVec, type V3 } from "../lib/vec";
 import styles from "./GlobeBackground.module.css";
@@ -168,13 +169,34 @@ export function GlobeBackground() {
 
     /* ---------- pose from scroll ---------- */
     const heroPose = (): GlobePose => {
-      const slot = globeBus.heroSlot();
-      if (!slot) return { x: 0.68, y: 0.52, size: 0.8, opacity: 1, grid: 0.12, focus: "tour" };
-      const r = slot.getBoundingClientRect();
+      if (!slotBox) return { x: 0.68, y: 0.52, size: 0.8, opacity: 1, grid: 0.12, focus: "tour" };
       const m = Math.min(W, H);
-      return { x: (r.left + r.width / 2) / W, y: (r.top + window.scrollY + r.height / 2) / H, size: r.width / m, opacity: 1, grid: 0.12, focus: "tour" };
+      return { x: slotBox.x / W, y: slotBox.y / H, size: slotBox.w / m, opacity: 1, grid: 0.12, focus: "tour" };
     };
-    const docTop = (el: HTMLElement) => el.getBoundingClientRect().top + window.scrollY;
+    /* page positions are measured when the layout changes, never during a frame */
+    const tops = new Map<HTMLElement, { top: number; h: number }>();
+    let slotBox: { x: number; y: number; w: number } | null = null;
+    const measure = () => {
+      tops.clear();
+      globeBus.sections().forEach((e) => {
+        const r = e.el.getBoundingClientRect();
+        tops.set(e.el, { top: r.top + window.scrollY, h: r.height });
+      });
+      const slot = globeBus.heroSlot();
+      if (slot) {
+        const r = slot.getBoundingClientRect();
+        slotBox = { x: r.left + r.width / 2, y: r.top + window.scrollY + r.height / 2, w: r.width };
+      }
+      dirty = true;
+    };
+    const docTop = (el: HTMLElement) => {
+      let m = tops.get(el);
+      if (!m) {
+        measure();
+        m = tops.get(el) ?? { top: 0, h: 0 };
+      }
+      return m;
+    };
     let labels: Labels = "all";
     const poseNow = () => {
       const narrow = W < 1024;
@@ -182,9 +204,9 @@ export function GlobeBackground() {
       const s = window.scrollY;
       const spans = list.map((e) => {
         if (e.id === "home") return { e, a: 0, b: 0, pose: heroPose() };
-        const top = docTop(e.el);
+        const { top, h } = docTop(e.el);
         const a = top - H * 0.3;
-        const b = Math.max(a, top + e.el.offsetHeight - H * 0.7);
+        const b = Math.max(a, top + h - H * 0.7);
         const base = (narrow ? e.pose!.narrow : e.pose!.desktop) as GlobePose;
         const f = globeBus.itemFocus(e.id);
         return { e, a, b, pose: f ? { ...base, focus: f } : base };
@@ -220,8 +242,6 @@ export function GlobeBackground() {
     /* ---------- state ---------- */
     const t0 = performance.now();
     let last = t0;
-    let lastDraw = 0;
-    let raf = 0;
     let dirty = true;
     let lastActive = -2;
     let lastExtra = -2;
@@ -406,7 +426,6 @@ export function GlobeBackground() {
     };
 
     const loop = (now: number) => {
-      raf = requestAnimationFrame(loop);
       const dt = Math.min(64, now - last);
       last = now;
       if (!pausedRef.current && !reduced) {
@@ -425,20 +444,20 @@ export function GlobeBackground() {
         frame = tour.step(0);
       }
       if (!dirty) return;
-      if (now - lastDraw < 15.5) return;
-      lastDraw = now;
+      /* every display frame while something moves: 60 fps, or 120 on ProMotion screens, in step with the scroll */
       dirty = false;
       draw(now);
     };
+    let off: (() => void) | null = null;
     const start = () => {
-      if (!raf && !document.hidden) {
+      if (!off && !document.hidden) {
         last = performance.now();
-        raf = requestAnimationFrame(loop);
+        off = onTick(loop, 1);
       }
     };
     const stop = () => {
-      cancelAnimationFrame(raf);
-      raf = 0;
+      off?.();
+      off = null;
     };
 
     /* ---------- drag, on the globe's slot in the hero ---------- */
@@ -494,7 +513,10 @@ export function GlobeBackground() {
       slot?.addEventListener("pointercancel", up);
     };
     bindSlot();
-    const slotTimer = window.setTimeout(bindSlot, 0);
+    const slotTimer = window.setTimeout(() => {
+      bindSlot();
+      measure();
+    }, 0);
 
     const onScroll = () => {
       dirty = true;
@@ -502,8 +524,11 @@ export function GlobeBackground() {
     };
     const onResize = () => {
       layout();
-      dirty = true;
+      measure();
     };
+    /* sections change height (language, opened skill pages, fonts): measure again */
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(document.body);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     const vis = () => (document.hidden ? stop() : start());
@@ -513,6 +538,7 @@ export function GlobeBackground() {
 
     return () => {
       stop();
+      ro.disconnect();
       window.clearTimeout(popTimer);
       window.clearTimeout(slotTimer);
       globeBus.onJump(null);

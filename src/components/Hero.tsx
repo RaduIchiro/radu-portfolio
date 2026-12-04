@@ -2,6 +2,7 @@ import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
 import { PLACES, ROUTE } from "../data/places";
 import { useSectionPose } from "../hooks/useSectionPose";
 import { globeBus } from "../lib/globeBus";
+import { onTick } from "../lib/ticker";
 import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx } from "../lib/css";
@@ -16,33 +17,29 @@ import styles from "./Hero.module.css";
 function useUnlock(section: RefObject<HTMLElement>, target: RefObject<HTMLElement>) {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0;
-    const update = () => {
-      raf = 0;
+    let lastY = -1;
+    let lastH = -1;
+    /* on the page's frame clock, right after the smooth scroll moves: content and globe stay in step */
+    const off = onTick(() => {
       const sec = section.current;
       const el = target.current;
       if (!sec || !el) return;
+      const y = window.scrollY;
+      const vh = window.innerHeight;
+      if (y === lastY && vh === lastH) return;
+      lastY = y;
+      lastH = vh;
       const h = sec.offsetHeight;
-      if (h > window.innerHeight + 2) {
+      if (h > vh + 2 || y > h) {
         el.style.transform = "";
-        el.style.opacity = "";
+        el.style.opacity = y > h ? "0" : "";
         return;
       }
-      const p = Math.min(1, Math.max(0, window.scrollY / (h * 0.75)));
-      el.style.transform = p ? `translateY(${(-p * 120).toFixed(1)}px)` : "";
+      const p = Math.min(1, Math.max(0, y / (h * 0.75)));
+      el.style.transform = p ? `translate3d(0, ${(-p * 120).toFixed(2)}px, 0)` : "";
       el.style.opacity = p ? String(1 - p) : "";
-    };
-    const ask = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", ask, { passive: true });
-    window.addEventListener("resize", ask);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", ask);
-      window.removeEventListener("resize", ask);
-    };
+    }, 1);
+    return off;
   }, [section, target]);
 }
 
