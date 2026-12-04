@@ -41,6 +41,18 @@ export function NameCycler({ id, className }: { id: string; className?: string }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paused]);
 
+  /*
+   * The leaving phrase is removed once its exit has played, rather than left in place at opacity 0:
+   * Safari does not always repaint the silver (background-clip: text) letters when their animated
+   * opacity ends, which left every phrase stacked on top of the next.
+   */
+  useEffect(() => {
+    if (prev === null) return;
+    const len = PHRASES[prev]?.text.length ?? 0;
+    const t = window.setTimeout(() => setPrev(null), len * 12.5 + 700);
+    return () => window.clearTimeout(t);
+  }, [prev, i]);
+
   const cur = PHRASES[i]!;
   const old = prev !== null ? PHRASES[prev] : undefined;
   return (
@@ -53,7 +65,7 @@ export function NameCycler({ id, className }: { id: string; className?: string }
         </span>
       ))}
       {old && (
-        <span key={`out-${prev}-${i}`} className={styles.slot} aria-hidden="true" lang={old.lang}>
+        <span key={`out-${prev}-${i}`} className={cx(styles.slot, styles.leaving)} aria-hidden="true" lang={old.lang}>
           <CharText className={styles.main} text={old.text} state="out" silver />
           {old.sub && <CharText className={styles.sub} text={old.sub} state="out" step={12} />}
         </span>

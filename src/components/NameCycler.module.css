@@ -37,3 +37,15 @@
 .subLate :global(*) {
   animation-delay: calc(var(--d) + 160ms) !important;
 }
+
+/* the leaving phrase also fades as a whole (on a plain box, which every browser repaints) */
+.leaving {
+  pointer-events: none;
+  animation: leave 0.6s ease-out both;
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
