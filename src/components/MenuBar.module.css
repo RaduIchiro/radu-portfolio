@@ -45,11 +45,31 @@
 
 .mono {
   justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
   color: var(--bar-ink-strong);
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.02em;
   text-decoration: none;
+}
+
+.logo {
+  display: block;
+  height: 22px;
+  width: auto;
+  transition: transform 0.4s var(--ease), opacity 0.3s;
+}
+
+.mono:hover .logo {
+  transform: scale(1.06);
+}
+
+/* while the loader holds the logo, the bar's copy waits for it to land */
+:root[data-logo-flight] .logo {
+  opacity: 0;
+  transition: none;
 }
 
 /* the sections, centred */

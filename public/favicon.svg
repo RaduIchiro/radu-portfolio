@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#1b1b1f"/><rect x="1" y="1" width="46" height="23" rx="10" fill="#fff" opacity="0.08"/><text x="24" y="30.5" text-anchor="middle" fill="#fff" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-weight="600" font-size="16" letter-spacing="-0.5">RN</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#050a08"/>
+  <g transform="translate(32 32) scale(0.17) translate(-215.5 -208.5)" fill="#fff">
+    <path d="M170 80 L199.5 140 Q202 146 202 156 L202 266 Q202 274 199.5 280 L170 337 Z"/>
+    <path d="M125 86 L146 152 Q148 158 148 166 L148 250 Q148 258 146 264 L125 331 Z"/>
+    <path d="M95 110 C102.5 128 107 150 107 172 L107 250 C107 271 102.5 291 95 308 Z"/>
+    <g transform="matrix(-1 0 0 1 431 0)">
+      <path d="M170 80 L199.5 140 Q202 146 202 156 L202 266 Q202 274 199.5 280 L170 337 Z"/>
+      <path d="M125 86 L146 152 Q148 158 148 166 L148 250 Q148 258 146 264 L125 331 Z"/>
+      <path d="M95 110 C102.5 128 107 150 107 172 L107 250 C107 271 102.5 291 95 308 Z"/>
+    </g>
+  </g>
+</svg>

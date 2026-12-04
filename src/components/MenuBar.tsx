@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { SETTINGS } from "../content";
 import { useActiveSection } from "../hooks/useActiveSection";
 import { usePrefs } from "../hooks/usePrefs";
 import { setScrollLocked } from "../hooks/useSmoothScroll";
 import { cx } from "../lib/css";
 import { clickOn, Hint } from "./Hint";
 import { MoonIcon, PauseIcon, PlayIcon, SunIcon } from "./Icons";
+import { Logo } from "./Logo";
 import styles from "./MenuBar.module.css";
 
 const SECTION_IDS = ["about", "experience", "skills", "education", "contact"] as const;
@@ -60,7 +60,7 @@ export function MenuBar() {
     <header className={cx(styles.bar, open && styles.open)}>
       <div className={styles.inner}>
         <a className={styles.mono} href="#top" aria-label={t.appName} onClick={() => setOpen(false)}>
-          {SETTINGS.initials}
+          <Logo className={styles.logo} data-logo-target="" />
         </a>
 
         <nav className={styles.nav} aria-label={t.hero.navLabel}>

@@ -365,3 +365,8 @@
     animation: none;
   }
 }
+
+/* the hero's entrance waits for the loader to lift */
+:root[data-loading] .rise {
+  animation-play-state: paused;
+}

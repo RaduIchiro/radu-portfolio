@@ -240,8 +240,9 @@ export function GlobeBackground() {
     };
 
     /* ---------- state ---------- */
-    const t0 = performance.now();
-    let last = t0;
+    /* the entrance starts when the loader reveals the page */
+    let t0 = globeBus.isReady() ? performance.now() : Infinity;
+    let last = performance.now();
     let dirty = true;
     let lastActive = -2;
     let lastExtra = -2;
@@ -255,8 +256,15 @@ export function GlobeBackground() {
     const ARC_START = 700;
     const ARC_LEG = 900;
     const arcsDone = ARC_START + LEGS.length * ARC_LEG;
-    if (reduced) setPopped(true);
-    const popTimer = reduced ? 0 : window.setTimeout(() => setPopped(true), arcsDone + 100);
+    let popTimer = 0;
+    const begin = () => {
+      t0 = performance.now();
+      if (reduced) setPopped(true);
+      else popTimer = window.setTimeout(() => setPopped(true), arcsDone + 100);
+      dirty = true;
+      start();
+    };
+    const offReady = globeBus.isReady() ? (begin(), () => {}) : globeBus.onReady(begin);
     globeBus.onJump((id) => {
       const i = placeIndex(id);
       if (i >= 0) {
@@ -430,6 +438,7 @@ export function GlobeBackground() {
     const loop = (now: number) => {
       const dt = Math.min(64, now - last);
       last = now;
+      if (t0 === Infinity) return;
       if (!pausedRef.current && !reduced) {
         /* inertia after a drag */
         if (!dragging && (Math.abs(vLon) > 1e-4 || Math.abs(vLat) > 1e-4)) {
@@ -541,6 +550,7 @@ export function GlobeBackground() {
     return () => {
       stop();
       ro.disconnect();
+      offReady();
       window.clearTimeout(popTimer);
       window.clearTimeout(slotTimer);
       globeBus.onJump(null);

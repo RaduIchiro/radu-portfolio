@@ -4,9 +4,11 @@ import { onTick } from "../lib/ticker";
 import { useReducedMotion } from "./useMediaQuery";
 
 let current: Lenis | null = null;
+let lockedNow = false;
 
-/** Stop the page from scrolling (an open menu), and let it scroll again. */
+/** Stop the page from scrolling (an open menu, the loader), and let it scroll again. */
 export function setScrollLocked(locked: boolean): void {
+  lockedNow = locked;
   if (locked) current?.stop();
   else current?.start();
   document.documentElement.style.overflow = locked ? "hidden" : "";
@@ -35,6 +37,7 @@ export function useSmoothScroll(): void {
       anchors: false,
     });
     current = lenis;
+    if (lockedNow) lenis.stop();
     const off = onTick((t) => lenis.raf(t), 0);
 
     const onClick = (e: MouseEvent) => {

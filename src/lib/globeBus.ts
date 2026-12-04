@@ -17,6 +17,9 @@ const sections = new Map<PoseId, PoseEntry>();
 const itemFocus = new Map<PoseId, PlaceId | null>();
 let jumpListener: ((p: PlaceId) => void) | null = null;
 let heroSlot: HTMLElement | null = null;
+/* the loader holds the globe's entrance until the page is revealed */
+let ready = false;
+const readyFns = new Set<() => void>();
 
 export const globeBus = {
   register(entry: PoseEntry) {
@@ -40,6 +43,18 @@ export const globeBus = {
   },
   jump(p: PlaceId) {
     jumpListener?.(p);
+  },
+  isReady() {
+    return ready;
+  },
+  setReady() {
+    if (ready) return;
+    ready = true;
+    readyFns.forEach((f) => f());
+  },
+  onReady(fn: () => void) {
+    readyFns.add(fn);
+    return () => readyFns.delete(fn);
   },
   setHeroSlot(el: HTMLElement | null) {
     heroSlot = el;
