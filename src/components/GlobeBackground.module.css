@@ -191,6 +191,11 @@
   opacity: 1;
 }
 
+/* closed, the country and line take no width either, so the label hugs the name */
+.marker:not(.focus) .more {
+  display: none;
+}
+
 .focus .label {
   border-color: rgba(255, 77, 77, 0.45);
   padding: 7px 11px;

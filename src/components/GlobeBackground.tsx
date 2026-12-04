@@ -306,18 +306,20 @@ export function GlobeBackground() {
       const gw = cw * dpr;
       const gh = chh * dpr;
       const net = pose.grid;
-      const r0 = Math.max(0, Math.floor((gy - R) / chh));
-      const r1 = Math.min(Math.ceil(H / chh), Math.ceil((gy + R) / chh));
-      for (let r = r0; r < r1; r++) {
-        const py = (r + 0.5) * chh;
+      /* the character grid is anchored to the globe's centre, so the whole globe glides with sub-pixel
+         precision when it moves between sections (a grid fixed to the window made it step cell by cell) */
+      const rN = Math.ceil(R / chh) + 1;
+      for (let r = -rN; r < rN; r++) {
+        const py = gy + (r + 0.5) * chh;
+        if (py < -chh || py > H + chh) continue;
         const ny = -(py - gy) / R;
         const half = 1 - ny * ny;
         if (half <= 0) continue;
         const span = Math.sqrt(half) * R;
-        const c0 = Math.max(0, Math.floor((gx - span) / cw));
-        const c1 = Math.min(Math.ceil(W / cw), Math.ceil((gx + span) / cw));
+        const c0 = Math.max(Math.floor(-span / cw) - 1, Math.floor(-gx / cw) - 1);
+        const c1 = Math.min(Math.ceil(span / cw) + 1, Math.ceil((W - gx) / cw) + 1);
         for (let c = c0; c < c1; c++) {
-          const px = (c + 0.5) * cw;
+          const px = gx + (c + 0.5) * cw;
           const nx = (px - gx) / R;
           const d = nx * nx + ny * ny;
           if (d >= 1) continue;

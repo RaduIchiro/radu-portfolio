@@ -23,11 +23,11 @@ export type PoseId = "home" | "about" | "experience" | "skills" | "education" | 
 export const POSES: Record<Exclude<PoseId, "home">, { desktop: GlobePose; narrow: GlobePose }> = {
   about: {
     desktop: { x: 0.8, y: 0.55, size: 0.95, opacity: 0.42, grid: 0.2, focus: "overview" },
-    narrow: { x: 0.5, y: 0.5, size: 1.1, opacity: 0.22, grid: 0.2, focus: "overview" },
+    narrow: { x: 0.5, y: 0.5, size: 1.1, opacity: 0.16, grid: 0.2, focus: "overview" },
   },
   experience: {
     desktop: { x: 0.8, y: 0.52, size: 0.82, opacity: 0.45, grid: 0.2, focus: "overview" },
-    narrow: { x: 0.5, y: 0.5, size: 1.05, opacity: 0.22, grid: 0.2, focus: "overview" },
+    narrow: { x: 0.5, y: 0.5, size: 1.05, opacity: 0.16, grid: 0.2, focus: "overview" },
   },
   skills: {
     desktop: { x: 0.9, y: 0.84, size: 0.36, opacity: 0.6, grid: 1, focus: "overview" },
@@ -35,10 +35,10 @@ export const POSES: Record<Exclude<PoseId, "home">, { desktop: GlobePose; narrow
   },
   education: {
     desktop: { x: 0.2, y: 0.55, size: 0.72, opacity: 0.38, grid: 0.25, focus: "nagoya" },
-    narrow: { x: 0.5, y: 0.5, size: 1.05, opacity: 0.22, grid: 0.25, focus: "nagoya" },
+    narrow: { x: 0.5, y: 0.5, size: 1.05, opacity: 0.16, grid: 0.25, focus: "nagoya" },
   },
   contact: {
     desktop: { x: 0.5, y: 0.5, size: 0.95, opacity: 0.3, grid: 0.3, focus: "overview" },
-    narrow: { x: 0.5, y: 0.5, size: 1.1, opacity: 0.3, grid: 0.3, focus: "overview" },
+    narrow: { x: 0.5, y: 0.5, size: 1.1, opacity: 0.2, grid: 0.3, focus: "overview" },
   },
 };

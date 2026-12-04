@@ -118,8 +118,45 @@
     grid-template-columns: 1fr;
   }
 
+  /* the sidebar becomes a row of tabs that scrolls sideways */
   .side {
+    padding: 10px;
     border-right: 0;
     border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .side::-webkit-scrollbar {
+    display: none;
+  }
+
+  .side ul {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+  }
+
+  .side li {
+    flex: none;
+  }
+
+  .main {
+    padding: 20px 18px;
+  }
+
+  .section {
+    padding-block: calc(var(--menubar-h) + 32px) 48px;
+  }
+
+  .intro {
+    font-size: 16px;
+  }
+
+  /* on phones the globe is fainter behind the words: a little more veil */
+  .left::before,
+  .right::before,
+  .center::before {
+    background: color-mix(in srgb, var(--wall-base) 55%, transparent);
   }
 }

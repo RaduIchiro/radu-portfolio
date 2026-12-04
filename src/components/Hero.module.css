@@ -290,6 +290,13 @@
 /* ---------- smaller screens: globe on top, content below, centred ---------- */
 
 @media (max-width: 1023px) {
+  /* stacked: the name is centred like the rest */
+  .name {
+    align-items: center;
+    justify-items: center;
+    text-align: center;
+  }
+
   .inner {
     grid-template-columns: 1fr;
     justify-items: center;

@@ -3,6 +3,15 @@ import { useEffect } from "react";
 import { onTick } from "../lib/ticker";
 import { useReducedMotion } from "./useMediaQuery";
 
+let current: Lenis | null = null;
+
+/** Stop the page from scrolling (an open menu), and let it scroll again. */
+export function setScrollLocked(locked: boolean): void {
+  if (locked) current?.stop();
+  else current?.start();
+  document.documentElement.style.overflow = locked ? "hidden" : "";
+}
+
 /** Height of the menu bar plus a small gap, like scroll-padding-top in global.css. */
 const headerHeight = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--menubar-h")) || 32) + 16;
 
@@ -25,6 +34,7 @@ export function useSmoothScroll(): void {
       smoothWheel: true,
       anchors: false,
     });
+    current = lenis;
     const off = onTick((t) => lenis.raf(t), 0);
 
     const onClick = (e: MouseEvent) => {
@@ -42,6 +52,7 @@ export function useSmoothScroll(): void {
       document.removeEventListener("click", onClick);
       off();
       lenis.destroy();
+      if (current === lenis) current = null;
     };
   }, [reduced]);
 }
