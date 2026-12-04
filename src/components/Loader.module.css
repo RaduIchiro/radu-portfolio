@@ -2,40 +2,27 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-
-.veil {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(40% 40% at 50% 48%, color-mix(in srgb, var(--emerald) 7%, transparent), transparent 70%),
-    var(--wall-base);
+  display: block;
   pointer-events: auto;
-}
-
-.mark {
-  position: relative;
-  color: var(--ink);
   will-change: transform;
 }
 
-.logo {
-  display: block;
-  height: clamp(84px, 13vh, 124px);
-  width: auto;
+.veil {
+  fill: var(--wall-base);
+}
+
+.mark {
+  fill: var(--ink);
 }
 
 /* each slat grows from its own centre (hidden until its turn) */
-.logo :global([data-slat]) {
+.mark :global([data-slat]) {
   transform-box: fill-box;
   transform-origin: 50% 50%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .logo :global([data-slat]) {
+  .mark :global([data-slat]) {
     opacity: 0;
   }
 }
