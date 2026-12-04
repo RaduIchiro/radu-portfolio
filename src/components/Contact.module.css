@@ -1,193 +1,186 @@
-.draft {
-  font-size: 12.5px;
+.panel {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: clamp(26px, 4vw, 44px);
+  border-radius: 22px;
+  text-align: center;
+}
+
+.intro {
+  margin: 0;
   color: var(--muted);
+  font-size: 18px;
 }
 
-.mail {
-  margin-top: 20px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface);
-  overflow: hidden;
-}
-
-.fields {
-  margin: 0;
-}
-
-.fields div {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 6px 18px;
-  border-bottom: 1px solid var(--line);
-  font-size: 14.5px;
-}
-
-.fields dt {
-  flex: none;
-  width: 64px;
-  color: var(--muted);
-}
-
-.fields dd {
-  min-width: 0;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-/* the address token, as in a Mail "To" field */
-.chip {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  color: var(--ink);
-  text-decoration: none;
-  transition: transform 0.4s var(--spring-bounce);
-}
-
-.chip:active {
-  transform: scale(0.95);
-  transition-duration: var(--press);
-}
-
-.chip:hover {
-  background: color-mix(in srgb, var(--accent) 26%, transparent);
-}
-
-.body {
-  margin: 0;
-  padding: 20px 18px 6px;
-  min-height: 90px;
-  font-size: 17px;
-  line-height: 1.6;
-}
-
-.send {
+.email {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  margin: 8px 18px 18px;
-  padding: 10px 20px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: #fff;
-  font-weight: 500;
-  font-size: 14.5px;
-  text-decoration: none;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 22px rgba(47, 111, 235, 0.3);
-  transition: transform 0.4s var(--spring-bounce);
+  gap: 6px;
+  margin: 22px 0 0;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: clamp(22px, 3.4vw, 34px);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  cursor: copy;
+  transition: background-color 0.25s;
 }
 
-.send:hover {
-  transform: translateY(-2px);
+.email:hover {
+  background: var(--glass-hover);
 }
 
-.send:active {
-  transform: scale(0.96);
-  transition-duration: var(--press);
+.email:active {
+  transform: scale(0.98);
 }
 
-.send svg {
-  width: 17px;
-  height: 17px;
+.copyTag {
+  color: var(--emerald);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
-.elsewhere {
+.pills {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 16px;
-  margin-top: 20px;
-  font-size: 14px;
-}
-
-.elsewhere p {
-  margin: 0;
-  color: var(--muted);
-}
-
-.elsewhere ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
+  justify-content: center;
+  gap: 10px;
+  margin: 26px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.elsewhere a {
+.pills a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
-  padding: 6px 14px;
+  height: 44px;
+  padding: 0 18px;
   border-radius: 999px;
+  border: 1px solid var(--glass-edge);
   background: var(--glass-inner);
-  border: 1px solid var(--line);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
-  transition: background-color 0.15s;
+  transition:
+    border-color 0.25s,
+    background-color 0.25s,
+    transform 0.4s var(--ease-out);
 }
 
-.elsewhere a:hover {
+.pills a:hover {
+  border-color: color-mix(in srgb, var(--emerald) 50%, transparent);
   background: var(--glass-hover);
 }
 
-.elsewhere svg {
+.pills a:active {
+  transform: scale(0.97);
+}
+
+.pills svg {
   width: 16px;
   height: 16px;
 }
 
-.elsewhere .mini {
-  width: 20px;
-  height: 20px;
+.pills .pillStrong {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--wall-base);
+}
+
+.pills .pillStrong:hover {
+  background: var(--ink);
+  opacity: 0.9;
+}
+
+.now {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 28px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pulse {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 10px var(--red);
+}
+
+.pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--red);
+  animation: ring 2.6s var(--ease-out) infinite;
+}
+
+@keyframes ring {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.6);
+  }
+}
+
+:root[data-paused="true"] .pulse::after {
+  animation-play-state: paused;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 40;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid color-mix(in srgb, var(--emerald) 45%, transparent);
+  box-shadow: var(--glass-shadow);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  pointer-events: none;
+  transition:
+    opacity 0.35s var(--ease-out),
+    transform 0.45s var(--ease-out);
+}
+
+.toast[data-show] {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 .legal {
-  padding: 26px 0 calc(var(--dock-h) + 30px);
-  text-align: center;
+  position: relative;
+  z-index: 1;
+  padding: 0 0 28px;
+  color: var(--muted);
   font-size: 12.5px;
-  color: var(--muted);
-}
-
-.legal p {
-  margin: 0;
-}
-
-@media (max-width: 560px) {
-  .fields dt {
-    width: 52px;
-  }
-
-  .chipName {
-    display: none;
-  }
-}
-
-.sendRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 4px;
-}
-
-.sendRow .send {
-  margin-right: 0;
-}
-
-.copied {
-  margin: 0 18px 10px;
-  font-size: 13.5px;
-  color: var(--muted);
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.25s, transform 0.25s;
-}
-
-.copied[data-show] {
-  opacity: 1;
-  transform: none;
+  text-align: center;
 }

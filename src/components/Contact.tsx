@@ -3,21 +3,32 @@ import { SETTINGS } from "../content";
 import { usePrefs } from "../hooks/usePrefs";
 import { AppWindow } from "./AppWindow";
 import { ArrowRightIcon, FileIcon, LinkedInIcon, MailIcon } from "./Icons";
-import { AppIcon } from "./Objects";
 import styles from "./Contact.module.css";
 
-/** Contact, drawn as a new Mail message already addressed to Radu, then a short legal line. */
+function useNagoyaTime(lang: string) {
+  const read = () => new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Tokyo" }).format(new Date());
+  const [time, setTime] = useState(read);
+  useEffect(() => {
+    setTime(read());
+    const id = window.setInterval(() => setTime(read()), 15000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
+  return time;
+}
+
+/** Contact: one big centred glass panel. The address copies to the clipboard (with a toast). */
 export function Contact() {
   const { t, lang } = usePrefs();
   const c = t.contact;
   const mailto = `mailto:${SETTINGS.email}?subject=${encodeURIComponent(c.subjectText)}`;
   const cv = lang === "fr" ? { href: SETTINGS.cvFr, label: c.cvFr } : { href: SETTINGS.cvEn, label: c.cvEn };
   const fullName = `${SETTINGS.name1} ${SETTINGS.name2}`;
-  /* a mailto link does nothing when no mail app is set up: the address is also copied, and said so */
+  const time = useNagoyaTime(lang);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
-    const id = setTimeout(() => setCopied(false), 3500);
+    const id = setTimeout(() => setCopied(false), 3200);
     return () => clearTimeout(id);
   }, [copied]);
   const copy = () => {
@@ -26,37 +37,20 @@ export function Contact() {
 
   return (
     <>
-      <AppWindow id="contact" toolbar={<span className={styles.draft}>{c.newMessage}</span>}>
-        <div className={styles.mail}>
-          <dl className={styles.fields}>
-            <div>
-              <dt>{c.to}</dt>
-              <dd>
-                <a href={mailto} className={styles.chip} onClick={copy}>
-                  <span className={styles.chipName}>{fullName} </span>&lt;{SETTINGS.email}&gt;
-                </a>
-              </dd>
-            </div>
-            <div>
-              <dt>{c.subject}</dt>
-              <dd>{c.subjectText}</dd>
-            </div>
-          </dl>
-          <p className={styles.body}>{c.intro}</p>
-          <div className={styles.sendRow}>
-            <a className={styles.send} href={mailto} onClick={copy}>
-              <MailIcon />
-              {c.send}
-            </a>
-            <span className={styles.copied} data-show={copied || undefined} role="status">
-              {copied ? `✓ ${c.copied} · ${SETTINGS.email}` : ""}
-            </span>
-          </div>
-        </div>
-
-        <div className={styles.elsewhere}>
-          <p>{c.elsewhere}</p>
-          <ul>
+      <AppWindow id="contact" align="center">
+        <div className={`glass ${styles.panel}`} data-reveal="">
+          <p className={styles.intro}>{c.intro}</p>
+          <button type="button" className={styles.email} onClick={copy} aria-label={`${c.copy}: ${SETTINGS.email}`}>
+            <span className="num">{SETTINGS.email}</span>
+            <span className={styles.copyTag}>{c.copy}</span>
+          </button>
+          <ul className={styles.pills}>
+            <li>
+              <a className={styles.pillStrong} href={mailto} onClick={copy}>
+                <MailIcon />
+                {c.send}
+              </a>
+            </li>
             <li>
               <a href={SETTINGS.linkedin} rel="noopener noreferrer" target="_blank">
                 <LinkedInIcon />
@@ -65,7 +59,6 @@ export function Contact() {
             </li>
             <li>
               <a href={SETTINGS.investmentsUrl}>
-                <AppIcon id="investments" className={styles.mini} />
                 {t.investments}
                 <ArrowRightIcon />
               </a>
@@ -79,8 +72,15 @@ export function Contact() {
               </li>
             )}
           </ul>
+          <p className={styles.now}>
+            <span className={styles.pulse} aria-hidden="true" />
+            {c.nowIn} · <span className="num">{time}</span>
+          </p>
         </div>
       </AppWindow>
+      <div className={styles.toast} data-show={copied || undefined} role="status">
+        {copied ? `✓ ${c.copied} · ${SETTINGS.email}` : ""}
+      </div>
       <footer className={styles.legal}>
         <p>
           © {new Date().getFullYear()} {fullName} · {c.place}

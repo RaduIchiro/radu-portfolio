@@ -1,0 +1,81 @@
+/* silver display text: each character carries the gradient, so it survives the per-character motion */
+.silver .ch {
+  background: var(--silver);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* room for descenders inside the clipped box */
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.ch {
+  display: inline-block;
+  white-space: pre;
+}
+
+.wait .ch {
+  opacity: 0;
+}
+
+.in .ch {
+  animation: chIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--d) both;
+}
+
+.out .ch {
+  animation: chOut 0.32s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--d) * 0.5) both;
+}
+
+@keyframes chIn {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+@keyframes chOut {
+  from {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .in .ch,
+  .out .ch {
+    animation-name: fade;
+    animation-duration: 0.3s;
+    animation-delay: 0s;
+    filter: none;
+  }
+
+  .out .ch {
+    animation-direction: reverse;
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

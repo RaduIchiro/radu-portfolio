@@ -1,49 +1,68 @@
-import { useRef, useState } from "react";
-import type { CityIndex } from "../content";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { EDUCATION_PLACES } from "../data/experiencePlaces";
+import { PLACES } from "../data/places";
 import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
-import { cx, type CSSVars } from "../lib/css";
+import { cx } from "../lib/css";
+import { globeBus } from "../lib/globeBus";
 import { AppWindow } from "./AppWindow";
-import { Globe } from "./Globe";
-import side from "./Side.module.css";
 import styles from "./Education.module.css";
 
-/** Education, drawn as the Maps app: the route in the sidebar, the journey globe as the map. */
+/**
+ * Education: large glass panels side by side (institution, years, place). While the section is on
+ * screen, the globe visits each school's city in turn, starting with Nagoya (NUCB), and the panel of
+ * the city in view glows. Hovering or focusing a panel takes the globe there.
+ */
 export function Education() {
-  const { t } = usePrefs();
-  const [city, setCity] = useState<CityIndex | null>(null);
-  /* chronological order for the route: Bucharest, then Paris, then Nagoya */
-  const route = [...t.education.items].sort((a, b) => a.city - b.city);
-  /* the pins drop one after the other the first time the route is on screen */
-  const routeRef = useRef<HTMLOListElement>(null);
-  const dropped = useInView(routeRef, { threshold: 0.3, once: true });
+  const { t, lang, paused } = usePrefs();
+  const items = t.education.items;
+  const ref = useRef<HTMLDivElement>(null);
+  const live = useInView(ref, { threshold: 0.3 });
+  const [on, setOn] = useState(0);
+  const [held, setHeld] = useState(false);
 
-  const sidebar = (
-    <>
-      <p className={side.label}>{t.education.route}</p>
-      <ol ref={routeRef} className={cx(side.list, styles.route, dropped && styles.drop)}>
-        {route.map((item, n) => (
-          <li key={item.city} className={styles.stop} data-on={city === item.city ? "" : undefined} style={{ "--n": n } as CSSVars}>
-            {/* outer span drops once; the inner head hops each time the globe reaches this city */}
-            <span className={styles.pin} aria-hidden="true">
-              <i />
-            </span>
-            <span className={styles.text}>
-              <span className={styles.city}>{t.education.cities[item.city]}</span>
-              <span className={cx("num", styles.when)}>{item.when}</span>
-              <span className={styles.what}>{item.title}</span>
-              <span className={styles.org}>{item.org}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-    </>
-  );
+  useEffect(() => {
+    const place = EDUCATION_PLACES[items[on]?.city ?? 2];
+    if (live && place) globeBus.setItemFocus("education", place);
+  }, [on, live, items]);
+  useEffect(() => {
+    if (!live || paused || held || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setOn((v) => (v + 1) % items.length), 4200);
+    return () => window.clearInterval(id);
+  }, [live, paused, held, items.length]);
 
   return (
-    <AppWindow id="education" sidebar={sidebar}>
-      <div className={styles.map}>
-        <Globe onCity={setCity} />
+    <AppWindow id="education" align="right">
+      <div ref={ref} className={styles.panels} onPointerLeave={() => setHeld(false)}>
+        {items.map((item, i) => {
+          const place = PLACES.find((p) => p.id === EDUCATION_PLACES[item.city]);
+          return (
+            <article
+              key={item.city}
+              className={cx("glass", styles.panel, on === i && styles.on)}
+              data-reveal=""
+              style={{ "--rd": `${i * 90}ms` } as CSSProperties}
+              tabIndex={0}
+              onPointerEnter={() => {
+                setHeld(true);
+                setOn(i);
+              }}
+              onFocus={() => {
+                setHeld(true);
+                setOn(i);
+              }}
+              onBlur={() => setHeld(false)}
+            >
+              <span className={styles.place}>
+                <span className={styles.redDot} aria-hidden="true" />
+                {place?.name[lang] ?? t.education.cities[item.city]}
+              </span>
+              <p className={cx("num", styles.when)}>{item.when}</p>
+              <h3 className={styles.what}>{item.title}</h3>
+              <p className={styles.org}>{item.org}</p>
+            </article>
+          );
+        })}
       </div>
     </AppWindow>
   );

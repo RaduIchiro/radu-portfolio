@@ -1,0 +1,44 @@
+import type { PlaceId } from "./places";
+
+/**
+ * Where the background globe sits for each section. Scrolling blends from one pose to the next.
+ * x, y: centre, as a share of the window; size: diameter, as a share of the window's shorter side;
+ * opacity of the characters; grid: brightness of the latitude/longitude "network" lines (0 to 1);
+ * focus: "tour" runs the guided tour, a place id holds on that place, "overview" shows the whole route.
+ * The hero pose is measured from the globe's slot in the hero layout instead.
+ */
+export type Focus = "tour" | "overview" | PlaceId;
+
+export interface GlobePose {
+  x: number;
+  y: number;
+  size: number;
+  opacity: number;
+  grid: number;
+  focus: Focus;
+}
+
+export type PoseId = "home" | "about" | "experience" | "skills" | "education" | "contact";
+
+export const POSES: Record<Exclude<PoseId, "home">, { desktop: GlobePose; narrow: GlobePose }> = {
+  about: {
+    desktop: { x: 0.8, y: 0.55, size: 0.95, opacity: 0.42, grid: 0.2, focus: "overview" },
+    narrow: { x: 0.5, y: 0.5, size: 1.1, opacity: 0.22, grid: 0.2, focus: "overview" },
+  },
+  experience: {
+    desktop: { x: 0.8, y: 0.52, size: 0.82, opacity: 0.45, grid: 0.2, focus: "overview" },
+    narrow: { x: 0.5, y: 0.5, size: 1.05, opacity: 0.22, grid: 0.2, focus: "overview" },
+  },
+  skills: {
+    desktop: { x: 0.9, y: 0.84, size: 0.36, opacity: 0.6, grid: 1, focus: "overview" },
+    narrow: { x: 0.85, y: 0.86, size: 0.5, opacity: 0.3, grid: 1, focus: "overview" },
+  },
+  education: {
+    desktop: { x: 0.2, y: 0.55, size: 0.72, opacity: 0.38, grid: 0.25, focus: "nagoya" },
+    narrow: { x: 0.5, y: 0.5, size: 1.05, opacity: 0.22, grid: 0.25, focus: "nagoya" },
+  },
+  contact: {
+    desktop: { x: 0.5, y: 0.5, size: 0.95, opacity: 0.3, grid: 0.3, focus: "overview" },
+    narrow: { x: 0.5, y: 0.5, size: 1.1, opacity: 0.3, grid: 0.3, focus: "overview" },
+  },
+};

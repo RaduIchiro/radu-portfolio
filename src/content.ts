@@ -160,6 +160,10 @@ export interface Copy {
     cvEn: string;
     cvFr: string;
     place: string;
+    /** Button that copies the e-mail address */
+    copy: string;
+    /** Live line under the panel, before the local time */
+    nowIn: string;
   };
 }
 
@@ -252,7 +256,7 @@ export const COPY: Record<Lang, Copy> = {
     },
     experience: {
       title: "Experience",
-      intro: "Experience and projects. Click a file to preview it.",
+      intro: "Experience and projects, newest first. The globe follows each place.",
       favorites: "Favourites",
       allFiles: "Experience",
       tags: "Tags",
@@ -520,6 +524,8 @@ export const COPY: Record<Lang, Copy> = {
       cvEn: "CV (EN)",
       cvFr: "CV (FR)",
       place: "Nagoya · Paris · Bucharest",
+      copy: "Copy address",
+      nowIn: "Currently in Nagoya",
     },
   },
   fr: {
@@ -586,7 +592,7 @@ export const COPY: Record<Lang, Copy> = {
     },
     experience: {
       title: "Expériences",
-      intro: "Expériences et projets. Cliquez sur un fichier pour l'aperçu.",
+      intro: "Expériences et projets, du plus récent au plus ancien. Le globe suit chaque lieu.",
       favorites: "Favoris",
       allFiles: "Expériences",
       tags: "Étiquettes",
@@ -861,6 +867,8 @@ export const COPY: Record<Lang, Copy> = {
       cvEn: "CV (EN)",
       cvFr: "CV (FR)",
       place: "Nagoya · Paris · Bucarest",
+      copy: "Copier l'adresse",
+      nowIn: "Actuellement à Nagoya",
     },
   },
 };

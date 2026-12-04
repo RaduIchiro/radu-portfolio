@@ -13,9 +13,6 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   overflow: hidden;
-  background:
-    radial-gradient(42% 52% at 72% 50%, var(--hero-lift) 0%, transparent 70%),
-    var(--hero-bg);
   color: var(--hero-ink);
 }
 
@@ -89,21 +86,14 @@
 
 .name {
   margin: 0;
-  /* two lines always: as big as 80px, smaller when "Serban Nakamura" would not fit the column */
+  /* as big as 80px, smaller when the column is narrow; the longest greeting takes two lines */
   font-size: min(80px, 13.4cqi);
+  align-items: start;
   font-weight: 500;
   line-height: 1.02;
   letter-spacing: -0.035em;
 }
 
-.name span {
-  display: block;
-  white-space: nowrap;
-}
-
-.second {
-  color: var(--hero-dim);
-}
 
 .lede {
   max-width: 30em;
@@ -211,11 +201,16 @@
   margin-right: -40px;
 }
 
+/* an empty square: the background globe is drawn here, and drags here turn it */
 .globe {
   width: min(640px, 100%);
-  opacity: 0;
-  transform: scale(0.96);
-  animation: arrive 1.1s var(--ease) 0.1s forwards;
+  aspect-ratio: 1;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.globe[data-dragging] {
+  cursor: grabbing;
 }
 
 @keyframes arrive {
@@ -357,8 +352,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise,
-  .globe {
+  .rise {
     opacity: 1;
     transform: none;
     animation: none;

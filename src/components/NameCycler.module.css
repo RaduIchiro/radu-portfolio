@@ -1,0 +1,39 @@
+.name {
+  display: grid;
+  margin: 0;
+}
+
+.ghost,
+.slot {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+}
+
+.ghost {
+  visibility: hidden;
+}
+
+.main {
+  display: block;
+  text-wrap: balance;
+}
+
+.sub {
+  display: block;
+  margin-top: 0.5em;
+  font-size: max(15px, 0.24em);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  color: var(--hero-dim);
+}
+
+.subLate {
+  --late: 160ms;
+}
+
+.subLate :global(*) {
+  animation-delay: calc(var(--d) + 160ms) !important;
+}

@@ -1,12 +1,16 @@
 import { SETTINGS } from "../content";
+import { useActiveSection } from "../hooks/useActiveSection";
 import { usePrefs } from "../hooks/usePrefs";
 import { clickOn, Hint } from "./Hint";
 import { MoonIcon, PauseIcon, PlayIcon, SunIcon } from "./Icons";
 import styles from "./MenuBar.module.css";
 
+const SECTION_IDS = ["about", "experience", "skills", "education", "contact"] as const;
+
 /** The thin top bar: monogram and name, then the sections, pause, language and theme. */
 export function MenuBar() {
   const { t, lang, theme, paused, toggleLang, toggleTheme, togglePaused } = usePrefs();
+  const active = useActiveSection(SECTION_IDS);
   return (
     <header className={styles.bar}>
       <div className={styles.left}>
@@ -18,7 +22,12 @@ export function MenuBar() {
       <div className={styles.right}>
         <nav className={styles.nav} aria-label={t.hero.navLabel}>
           {t.hero.nav.map((n) => (
-            <a key={n.href} href={n.href} {...(n.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+            <a
+              key={n.href}
+              href={n.href}
+              aria-current={active && n.href === `#${active}` ? "location" : undefined}
+              {...(n.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            >
               {n.label}
               {n.external && <span aria-hidden="true"> ↗</span>}
             </a>

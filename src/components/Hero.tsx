@@ -1,10 +1,11 @@
 import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
-import { SETTINGS } from "../content";
-import { GLOBE_VIEW, PLACES, ROUTE } from "../data/places";
+import { PLACES, ROUTE } from "../data/places";
+import { useSectionPose } from "../hooks/useSectionPose";
+import { globeBus } from "../lib/globeBus";
 import { useInView } from "../hooks/useInView";
 import { usePrefs } from "../hooks/usePrefs";
 import { cx } from "../lib/css";
-import { AsciiGlobe } from "./AsciiGlobe";
+import { NameCycler } from "./NameCycler";
 import { ArrowRightIcon } from "./Icons";
 import styles from "./Hero.module.css";
 
@@ -51,11 +52,12 @@ const COORDS = ROUTE.map((id) => PLACES.find((p) => p.id === id))
   .map((p) => `${Math.abs(p.lat).toFixed(2)}°${p.lat >= 0 ? "N" : "S"} ${Math.abs(p.lon).toFixed(2)}°${p.lon >= 0 ? "E" : "W"}`)
   .join(" → ");
 
-/** Home: name, one line, two buttons and key facts on the left; a rotating text-character globe on the right. */
+/** Home: name, one line, two buttons and key facts on the left; the site's globe on the right (drawn by GlobeBackground). */
 export function Hero() {
-  const { t, lang, theme, paused } = usePrefs();
+  const { t } = usePrefs();
   const ref = useRef<HTMLElement>(null);
   const live = useInView(ref);
+  useSectionPose("home", ref);
   const innerRef = useRef<HTMLDivElement>(null);
   useUnlock(ref, innerRef);
   const h = t.hero;
@@ -68,9 +70,9 @@ export function Hero() {
             <span className={styles.redDot} aria-hidden="true" />
             {h.eyebrow}
           </p>
-          <h1 id="hero-title" className={cx(styles.name, styles.rise)} style={{ "--i": 1 } as CSSProperties}>
-            <span>{SETTINGS.name1}</span> <span className={styles.second}>{SETTINGS.name2}</span>
-          </h1>
+          <div className={styles.rise} style={{ "--i": 1 } as CSSProperties}>
+            <NameCycler id="hero-title" className={styles.name} />
+          </div>
           <p className={cx(styles.lede, styles.rise)} style={{ "--i": 2 } as CSSProperties}>
             {h.lede}
           </p>
@@ -94,17 +96,8 @@ export function Hero() {
         </div>
 
         <div className={styles.stage}>
-          <AsciiGlobe
-            className={styles.globe}
-            places={PLACES}
-            route={ROUTE}
-            view={GLOBE_VIEW}
-            paused={paused || !live}
-            theme={theme}
-            lang={lang}
-            label={h.globeLabel}
-            nowWord={h.now.toUpperCase()}
-          />
+          {/* the background globe (GlobeBackground) sits on this slot in the hero; dragging here turns it */}
+          <div ref={(el) => globeBus.setHeroSlot(el)} className={styles.globe} />
         </div>
 
         <a className={styles.unlock} href="#about">

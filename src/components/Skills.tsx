@@ -1,10 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { Skill, SkillGroup } from "../content";
 import { usePrefs } from "../hooks/usePrefs";
 import { SPRING } from "../lib/motion";
 import { AppWindow } from "./AppWindow";
 import { ChevronIcon } from "./Icons";
-import side from "./Side.module.css";
+import { cx } from "../lib/css";
 import styles from "./Skills.module.css";
 
 type Pick = { g: number; i: number };
@@ -50,14 +50,16 @@ function SkillPage({ group, skill, labels }: { group: SkillGroup; skill: Skill; 
 }
 
 /**
- * Skills, drawn as the Settings app: categories in the sidebar, grouped inset lists on the right.
+ * Skills, as a constellation: each group is a glass panel where the skills are glowing nodes on a
+ * ring, linked to the group's hub and to each other like the globe's network; hovering a node lights
+ * it and its links. Under 1024 px it becomes a wrapped grid of chips.
  * Hovering a skill (with a mouse) shows a small preview of its page; clicking it opens the page,
  * which grows out of the row that was clicked and shrinks back into it when closed.
  */
 export function Skills() {
   const { t } = usePrefs();
   const groups = t.skills.groups;
-  const [focus, setFocus] = useState<number | null>(null);
+  const [lit, setLit] = useState<string | null>(null);
   const [open, setOpen] = useState<Pick | null>(null);
   const [peek, setPeek] = useState<(Pick & { x: number; y: number; below: boolean }) | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -76,12 +78,6 @@ export function Skills() {
     const page = pageRef.current?.getBoundingClientRect();
     if (!row || !page || !page.width || !page.height) return null;
     return `translate(${row.left - page.left}px, ${row.top - page.top}px) scale(${row.width / page.width}, ${row.height / page.height})`;
-  };
-
-  const pick = (i: number) => {
-    setOpen(null);
-    setFocus(i);
-    document.getElementById(`skills-group-${i}`)?.focus({ preventScroll: true });
   };
 
   const openSkill = (p: Pick) => {
@@ -191,73 +187,85 @@ export function Skills() {
     setPeek(null);
   };
 
-  const sidebar = (
-    <ul className={side.list}>
-      {groups.map((g, i) => (
-        <li key={g.title}>
-          <button type="button" className={side.item} aria-pressed={focus === i && !open} onClick={() => pick(i)}>
-            <span className={side.glyph} style={{ background: `var(--hl-${g.ink})`, color: "var(--hl-ink)" }} aria-hidden="true">
-              {g.title.charAt(0)}
-            </span>
-            {g.title}
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-
   const openGroup = open ? groups[open.g] : undefined;
   const openSkillData = open ? openGroup?.items[open.i] : undefined;
   const peekSkill = peek ? groups[peek.g]?.items[peek.i] : undefined;
 
   return (
-    <AppWindow id="skills" sidebar={sidebar} intro={t.skills.intro}>
+    <AppWindow id="skills" intro={t.skills.intro} align="left">
       <div ref={stageRef} className={styles.stage} data-open={open ? "" : undefined}>
         <div ref={groupsRef} className={styles.groups} aria-hidden={open ? true : undefined}>
-          {groups.map((g, gi) => (
-            <section
-              key={g.title}
-              id={`skills-group-${gi}`}
-              tabIndex={-1}
-              className={styles.group}
-              data-on={focus === gi ? "" : undefined}
-              aria-labelledby={`skills-group-${gi}-title`}
-            >
-              <h3 id={`skills-group-${gi}-title`} className={styles.head}>
-                {g.title}
-              </h3>
-              <ul className={styles.list}>
-                {g.items.map((s, si) => (
-                  <li key={s.name}>
-                    <button
-                      type="button"
-                      ref={(el) => {
-                        if (el) rowRefs.current.set(key({ g: gi, i: si }), el);
-                      }}
-                      className={styles.row}
-                      aria-expanded={open?.g === gi && open.i === si}
-                      aria-controls="skill-page"
-                      onClick={() => openSkill({ g: gi, i: si })}
-                      onPointerEnter={(e) => hover({ g: gi, i: si }, e)}
-                      onPointerLeave={leave}
-                    >
-                      <span className={styles.name}>
-                        <span className={styles.dot} style={{ background: `var(--hl-${g.ink})` }} aria-hidden="true" />
-                        {s.name}
-                      </span>
-                      <span className={styles.right}>
-                        {s.note && <span className={styles.note}>{s.note}</span>}
-                        <ChevronIcon className={styles.chev} />
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+          {groups.map((g, gi) => {
+            const n = g.items.length;
+            /* languages: glass chips with the level, not a constellation */
+            const chips = gi === 0;
+            /* nodes on a ring around the group's hub; links to the hub and to the next node */
+            const pos = g.items.map((_, si) => {
+              const a = -Math.PI / 2 + (si / n) * Math.PI * 2 + (gi % 2 ? Math.PI / n : 0);
+              return { x: 50 + Math.cos(a) * 36, y: 50 + Math.sin(a) * 33 };
+            });
+            const litHere = lit?.startsWith(`${gi}-`) ? Number(lit.split("-")[1]) : -1;
+            return (
+              <section
+                key={g.title}
+                id={`skills-group-${gi}`}
+                className={cx("glass", styles.group, chips && styles.chips)}
+                data-reveal=""
+                style={{ "--rd": `${gi * 80}ms` } as CSSProperties}
+                aria-labelledby={`skills-group-${gi}-title`}
+              >
+                <h3 id={`skills-group-${gi}-title`} className={styles.head}>
+                  {g.title}
+                </h3>
+                <div className={styles.sky}>
+                  <svg className={styles.wires} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    {pos.map((p, si) => {
+                      const q = pos[(si + 1) % n]!;
+                      return (
+                        <g key={si}>
+                          <line x1="50" y1="50" x2={p.x} y2={p.y} className={cx(styles.spoke, litHere === si && styles.lit)} />
+                          {n > 2 && <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} className={cx(styles.ring, (litHere === si || litHere === (si + 1) % n) && styles.lit)} />}
+                        </g>
+                      );
+                    })}
+                  </svg>
+                  <span className={styles.hub} aria-hidden="true" />
+                  <ul className={styles.list}>
+                    {g.items.map((s, si) => (
+                      <li key={s.name} className={styles.nodeItem} style={{ "--x": `${pos[si]!.x}%`, "--y": `${pos[si]!.y}%` } as CSSProperties}>
+                        <button
+                          type="button"
+                          ref={(el) => {
+                            if (el) rowRefs.current.set(key({ g: gi, i: si }), el);
+                          }}
+                          className={cx(styles.node, litHere === si && styles.nodeLit)}
+                          aria-expanded={open?.g === gi && open.i === si}
+                          aria-controls="skill-page"
+                          onClick={() => openSkill({ g: gi, i: si })}
+                          onPointerEnter={(e) => {
+                            setLit(`${gi}-${si}`);
+                            hover({ g: gi, i: si }, e);
+                          }}
+                          onPointerLeave={() => {
+                            setLit(null);
+                            leave();
+                          }}
+                          onFocus={() => setLit(`${gi}-${si}`)}
+                          onBlur={() => setLit(null)}
+                        >
+                          <span className={styles.star} aria-hidden="true" />
+                          <span className={styles.name}>{s.name}</span>
+                          {s.note && <span className={styles.note}>{s.note}</span>}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+            );
+          })}
         </div>
 
-        {/* hover preview: a small card above (or below) the row */}
         {peek && peekSkill && (
           <div className={styles.peek} data-below={peek.below ? "" : undefined} style={{ left: peek.x, top: peek.y }} aria-hidden="true">
             <p className={styles.peekName}>
@@ -269,9 +277,8 @@ export function Skills() {
           </div>
         )}
 
-        {/* the skill's own page */}
         {open && openGroup && openSkillData && (
-          <div ref={pageRef} id="skill-page" className={styles.page} role="region" aria-labelledby="skill-page-title">
+          <div ref={pageRef} id="skill-page" className={cx("glass", styles.page)} role="region" aria-labelledby="skill-page-title">
             <div data-inner="">
               <button type="button" className={styles.back} onClick={close}>
                 <ChevronIcon className={styles.backChev} />

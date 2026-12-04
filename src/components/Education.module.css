@@ -1,162 +1,85 @@
-/* the route: pins joined by a dotted line */
-.route {
-  position: relative;
-  gap: 0;
-}
-
-.stop {
-  position: relative;
-  display: flex;
-  gap: 12px;
-  padding: 10px 10px 14px;
-  border-radius: 12px;
-  transition: background-color 0.3s;
-}
-
-.stop[data-on] {
-  background: var(--select);
-}
-
-/* dotted line between two pins; it draws itself downwards after its pin has landed */
-.stop:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: 17px;
-  top: 30px;
-  bottom: -10px;
-  border-left: 2px dotted var(--line2);
-  transform-origin: top;
-}
-
-.pin {
-  flex: none;
-  display: block;
-  width: 16px;
-  height: 16px;
-  margin-top: 2px;
-}
-
-.pin i {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: #e9534a;
-  border: 3px solid #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-}
-
-/* before the route is on screen: pins up and hidden, lines not drawn */
-.route:not(.drop) .pin {
-  opacity: 0;
-}
-
-.route:not(.drop) .stop::after {
-  transform: scaleY(0);
-}
-
-.drop .pin {
-  animation: pinDrop 0.6s calc(var(--n) * 0.55s) cubic-bezier(0.3, 0, 0.3, 1) both;
-}
-
-.drop .stop::after {
-  animation: lineDraw 0.5s calc(var(--n) * 0.55s + 0.4s) ease-out both;
-}
-
-@keyframes pinDrop {
-  0% {
-    opacity: 0;
-    transform: translateY(-22px);
-  }
-  55% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  75% {
-    transform: translateY(-5px);
-  }
-  100% {
-    transform: none;
-  }
-}
-
-@keyframes lineDraw {
-  from {
-    transform: scaleY(0);
-  }
-}
-
-/* the globe reached this city: its pin hops */
-.stop[data-on] .pin i {
-  animation: pinHop 0.5s cubic-bezier(0.3, 0, 0.3, 1);
-}
-
-@keyframes pinHop {
-  40% {
-    transform: translateY(-7px) scale(1.08);
-  }
-}
-
-.text {
+.panels {
   display: grid;
-  gap: 1px;
-  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 }
 
-.city {
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 260px;
+  padding: 22px 20px;
+  outline: none;
+  transition:
+    border-color 0.5s var(--ease-out),
+    box-shadow 0.5s var(--ease-out),
+    background-color 0.5s var(--ease-out);
+}
+
+/* the school whose city the globe is showing */
+.on {
+  border-color: color-mix(in srgb, var(--emerald) 55%, transparent);
+  box-shadow:
+    var(--glass-shine),
+    0 0 0 1px color-mix(in srgb, var(--emerald) 25%, transparent),
+    0 0 40px color-mix(in srgb, var(--emerald) 18%, transparent),
+    var(--glass-shadow);
+}
+
+.panel:focus-visible {
+  outline: 2px solid var(--emerald);
+  outline-offset: 3px;
+}
+
+.place {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.redDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 8px var(--red);
 }
 
 .when {
-  font-size: 12px;
-  color: var(--muted);
+  margin: auto 0 6px;
+  padding-top: 40px;
+  color: var(--emerald);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .what {
-  margin-top: 4px;
-  font-size: 14px;
+  font-size: 22px;
   font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
 .org {
-  font-size: 12.5px;
+  margin: 8px 0 0;
   color: var(--muted);
-  line-height: 1.4;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
-.map {
-  margin-top: 18px;
-  border-radius: 16px;
-  background:
-    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%),
-    var(--glass-inner);
-  border: 1px solid var(--line);
-}
-
-.globe {
-  position: relative;
-  width: min(460px, 100%, 56vh);
-  aspect-ratio: 1;
-  margin: 0 auto;
-}
-
-.globe canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-@media (max-width: 820px) {
-  .route {
-    display: grid;
-    overflow: visible;
+@media (max-width: 760px) {
+  .panels {
+    grid-template-columns: 1fr;
   }
 
-  .stop {
-    padding: 8px 6px 12px;
+  .panel {
+    min-height: 0;
   }
 
-  .stop:not(:last-child)::after {
-    left: 13px;
+  .when {
+    padding-top: 18px;
   }
 }

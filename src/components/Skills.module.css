@@ -1,125 +1,241 @@
-/* the list and the opened page share this box, so the page can cover the list */
 .stage {
   position: relative;
-  margin-top: 22px;
 }
 
 .groups {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px 18px;
-  transition: opacity 0.3s;
-}
-
-.stage[data-open] .groups {
-  opacity: 0;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
 }
 
 .group {
+  padding: 18px 18px 8px;
   outline: none;
 }
 
 .head {
-  margin: 0 0 8px;
-  padding-left: 14px;
-  font-size: 13px;
-  font-weight: 600;
   color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
-/* inset grouped list, like a settings pane */
+/* the constellation */
+.sky {
+  position: relative;
+  aspect-ratio: 1.15;
+}
+
+.wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.spoke,
+.ring {
+  stroke: var(--emerald);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.22;
+  transition: opacity 0.3s, stroke-width 0.3s;
+}
+
+.ring {
+  opacity: 0.12;
+  stroke-dasharray: 2 4;
+}
+
+.spoke.lit,
+.ring.lit {
+  opacity: 0.95;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 3px var(--emerald));
+}
+
+.hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--emerald) 15%, transparent), 0 0 16px var(--emerald-glow);
+}
+
 .list {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-radius: 14px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  overflow: hidden;
-  transition: box-shadow 0.25s;
 }
 
-.group[data-on] .list,
-.group:focus-visible .list {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent);
+.nodeItem {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 0;
+  height: 0;
 }
 
-.list li + li {
-  border-top: 1px solid var(--line);
-}
-
-/* each skill is a button that opens its page */
-.row {
+.node {
+  position: absolute;
+  left: 0;
+  top: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 10px 8px 14px;
+  gap: 2px;
+  width: max-content;
+  max-width: 130px;
+  padding: 0;
   border: 0;
-  background: transparent;
-  color: inherit;
+  background: none;
+  color: var(--ink);
   font: inherit;
-  font-size: 14.5px;
-  text-align: left;
+  text-align: center;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transform: translate(-50%, -5px);
 }
 
-.row:active {
-  background: var(--select);
-  transition-duration: var(--press);
-}
-
-.row:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -3px;
-  border-radius: 12px;
-}
-
-@media (hover: hover) {
-  .row:hover {
-    background: color-mix(in srgb, var(--select) 60%, transparent);
-  }
+.star {
+  width: 10px;
+  height: 10px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--emerald) 70%, var(--ink));
+  box-shadow: 0 0 10px var(--emerald-glow);
+  transition:
+    transform 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out);
 }
 
 .name {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.right {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .note {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.nodeLit .star {
+  transform: scale(1.5);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--emerald) 25%, transparent), 0 0 20px var(--emerald);
+}
+
+.node:focus-visible {
+  outline: 2px solid var(--emerald);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* chips: the languages group always, every group under 1024 px */
+.chips {
+  grid-column: 1 / -1;
+  padding-bottom: 18px;
+}
+
+.chips .sky {
+  aspect-ratio: auto;
+  padding-top: 12px;
+}
+
+.chips .wires,
+.chips .hub {
+  display: none;
+}
+
+.chips .list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chips .nodeItem {
+  position: static;
+  width: auto;
+  height: auto;
+}
+
+.chips .node {
+  position: static;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 10px;
+  max-width: none;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-inner);
+  transform: none;
+}
+
+.chips .name {
+  font-size: 14px;
+}
+
+.chips .note {
+  color: var(--emerald);
   font-size: 13px;
-  color: var(--muted);
-  text-align: right;
 }
 
-.chev {
-  flex: none;
-  width: 15px;
-  height: 15px;
-  color: var(--muted);
-  transition: transform 0.35s var(--spring);
+.chips .star {
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  margin: 0;
 }
 
-@media (hover: hover) {
-  .row:hover .chev {
-    transform: translateX(2px);
+/* under 1024 px: the network becomes a wrapped grid of chips */
+@media (max-width: 1023px) {
+  .sky {
+    aspect-ratio: auto;
+    padding: 12px 0 10px;
+  }
+
+  .wires,
+  .hub {
+    display: none;
+  }
+
+  .list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .nodeItem {
+    position: static;
+    width: auto;
+    height: auto;
+  }
+
+  .node {
+    position: static;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+    max-width: none;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-edge);
+    background: var(--glass-inner);
+    transform: none;
+  }
+
+  .star {
+    align-self: center;
+    width: 6px;
+    height: 6px;
+    margin: 0;
   }
 }
 
@@ -130,11 +246,11 @@
   width: min(300px, 80%);
   padding: 12px 14px;
   border-radius: 14px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.18),
-    0 2px 6px rgba(0, 0, 0, 0.08);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
   pointer-events: none;
   transform: translateY(calc(-100% - 8px));
   transform-origin: 30px bottom;
@@ -189,9 +305,8 @@
   min-height: 100%;
   overflow: auto;
   padding: 6px 4px 10px;
-  border-radius: 14px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--wall-base) 80%, transparent);
   transform-origin: 0 0;
 }
 

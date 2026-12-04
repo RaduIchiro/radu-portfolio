@@ -1,0 +1,266 @@
+/* the one globe of the site: fixed behind the page, never catching the pointer */
+.layer {
+  --globe-land: #e9f2ee;
+  --globe-sea: #7f8c87;
+  --globe-net: #34d399;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .layer {
+  --globe-land: #0f1714;
+  --globe-sea: #66736e;
+  --globe-net: #059669;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* markers: above the page so they stay clickable in the hero, but only there */
+.marks {
+  --red: #ff4d4d;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* outside the hero the markers sit behind the page, like the globe */
+.marks:not([data-live="1"]) {
+  z-index: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.marks[data-live="1"] .marker {
+  pointer-events: auto;
+}
+
+.dot {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow:
+    0 0 0 5px rgba(255, 77, 77, 0.16),
+    0 0 16px 3px rgba(255, 77, 77, 0.55);
+  transform: scale(0);
+  transition:
+    transform 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
+}
+
+.in .dot {
+  transform: none;
+}
+
+/* the place the tour is holding on: a brighter, larger glow */
+.in.active .dot {
+  transform: scale(1.25);
+  box-shadow:
+    0 0 0 7px rgba(255, 77, 77, 0.22),
+    0 0 26px 6px rgba(255, 77, 77, 0.75);
+}
+
+.current .dot::after,
+.active .dot::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1.5px solid var(--red);
+  opacity: 0;
+}
+
+.current.in .dot::after,
+.active.in .dot::after {
+  animation: pulse 2.6s var(--ease) infinite;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(4.2);
+  }
+}
+
+:root[data-paused="true"] .dot::after {
+  animation-play-state: paused !important;
+}
+
+.label {
+  position: absolute;
+  left: 14px;
+  top: -14px;
+  display: grid;
+  width: max-content;
+  padding: 5px 9px;
+  border-radius: 10px;
+  background: rgba(8, 12, 11, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.45s var(--ease) 0.1s,
+    transform 0.45s var(--ease) 0.1s,
+    color 0.2s,
+    border-color 0.3s;
+}
+
+:root[data-theme="light"] .label {
+  background: rgba(250, 250, 248, 0.9);
+  border-color: rgba(0, 0, 0, 0.08);
+  color: rgba(17, 19, 24, 0.8);
+}
+
+.marker[data-flip="1"] .label {
+  left: auto;
+  right: 14px;
+}
+
+.marks[data-labels="all"] .in .label,
+.in.focus .label {
+  opacity: 1;
+  transform: none;
+}
+
+/* country and the short line: they open while the tour holds on the place */
+.more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.5s var(--ease),
+    opacity 0.4s var(--ease);
+}
+
+.more > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.focus .more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.focus .label {
+  border-color: rgba(255, 77, 77, 0.45);
+  padding: 7px 11px;
+}
+
+.country {
+  display: block;
+  margin-top: 4px;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.note {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.time {
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.now {
+  color: var(--red);
+}
+
+.hot .label {
+  color: #fff;
+  border-color: rgba(255, 77, 77, 0.55);
+}
+
+:root[data-theme="light"] .hot .label {
+  color: #000;
+}
+
+.marker:focus-visible {
+  outline: none;
+}
+
+.marker:focus-visible .label {
+  opacity: 1;
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot,
+  .label,
+  .more {
+    transition: none;
+  }
+
+  .current.in .dot::after,
+  .active.in .dot::after {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .label {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #0a100e;
+  }
+
+  :root[data-theme="light"] .label {
+    background: #fff;
+  }
+}

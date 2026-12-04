@@ -2,16 +2,20 @@ import { About } from "./components/About";
 import { Contact } from "./components/Contact";
 import { Education } from "./components/Education";
 import { Experience } from "./components/Experience";
+import { GlobeBackground } from "./components/GlobeBackground";
 import { Hero } from "./components/Hero";
 import { MenuBar } from "./components/MenuBar";
 import { Skills } from "./components/Skills";
-import { PrefsProvider } from "./hooks/usePrefs";
+import { PrefsProvider, usePrefs } from "./hooks/usePrefs";
+import { useReveal } from "./hooks/useReveal";
 import { useSmoothScroll } from "./hooks/useSmoothScroll";
 
-export function App() {
-  useSmoothScroll();
+function Page() {
+  const { lang } = usePrefs();
+  useReveal(lang);
   return (
-    <PrefsProvider>
+    <>
+      <GlobeBackground />
       <MenuBar />
       <main id="top">
         <Hero />
@@ -21,6 +25,15 @@ export function App() {
         <Education />
         <Contact />
       </main>
+    </>
+  );
+}
+
+export function App() {
+  useSmoothScroll();
+  return (
+    <PrefsProvider>
+      <Page />
     </PrefsProvider>
   );
 }

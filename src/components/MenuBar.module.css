@@ -94,6 +94,13 @@
   background: var(--glass-hover);
 }
 
+/* the section on screen */
+.nav a[aria-current] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--emerald, #34d399) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--emerald, #34d399) 35%, transparent);
+}
+
 .nav a:focus-visible {
   outline: 2px solid var(--accent, #2f6feb);
   outline-offset: 1px;
