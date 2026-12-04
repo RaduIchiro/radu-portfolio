@@ -58,6 +58,20 @@ const FACE = (() => {
   return out;
 })();
 /* a fixed random number per character cell, and one that changes 16 times a second for the scramble */
+/* the portrait, read between its pixels (bilinear), so the slow zoom glides instead of stepping */
+const faceAt = (x: number, y: number, plane: number) => {
+  const fx = Math.min(FACE_N - 1.001, Math.max(0, x));
+  const fy = Math.min(FACE_N - 1.001, Math.max(0, y));
+  const x0 = fx | 0;
+  const y0 = fy | 0;
+  const tx = fx - x0;
+  const ty = fy - y0;
+  const o = plane * FACE_N * FACE_N + y0 * FACE_N + x0;
+  const a = FACE[o]! + (FACE[o + 1]! - FACE[o]!) * tx;
+  const b = FACE[o + FACE_N]! + (FACE[o + FACE_N + 1]! - FACE[o + FACE_N]!) * tx;
+  return (a + (b - a) * ty) / 255;
+};
+const TAU = Math.PI * 2;
 const hash = (a: number, b: number, c = 0) => {
   const x = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
   return x - Math.floor(x);
@@ -265,6 +279,16 @@ export function GlobeBackground() {
     let t0 = globeBus.isReady() ? performance.now() : Infinity;
     let last = performance.now();
     let dirty = true;
+    /* the portrait's own clock (stops with "pause"), and the pointer, smoothed, for a slight parallax */
+    let faceT = 0;
+    let ptrX = 0;
+    let ptrY = 0;
+    let ptrSX = 0;
+    let ptrSY = 0;
+    const onPointer = (e: PointerEvent) => {
+      ptrX = (e.clientX / W) * 2 - 1;
+      ptrY = (e.clientY / H) * 2 - 1;
+    };
     let lastActive = -2;
     let lastExtra = -2;
     let vLat = 0;
@@ -338,6 +362,14 @@ export function GlobeBackground() {
       const F = pose.face ?? 0;
       const lightTheme = themeRef.current === "light";
       const tick = Math.floor(now / 60);
+      /* Ken Burns: a slow push-in on the eyes and a drift, 18 s there and back; the pointer leans it a little */
+      const kb = 0.5 - 0.5 * Math.cos((faceT / 18000) * TAU);
+      const fZoom = 1 / (1 + 0.16 * kb);
+      const fPanX = 0.045 * Math.sin((faceT / 26000) * TAU) + ptrSX * 0.05;
+      const fPanY = 0.05 * kb - ptrSY * 0.035;
+      /* a soft band of light sweeping across the face every 7 s */
+      const sweep = ((faceT / 7000) % 1) * 3.2 - 1.6;
+      const twinkle = Math.floor(faceT / 110);
       /* the character grid is anchored to the globe's centre, so the whole globe glides with sub-pixel
          precision when it moves between sections (a grid fixed to the window made it step cell by cell) */
       const rN = Math.ceil(R / chh) + 1;
@@ -388,10 +420,14 @@ export function GlobeBackground() {
             const h = hash(r, c);
             const k = reduced ? (F >= 0.5 ? 1 : 0) : Math.min(1, Math.max(0, (F - h * 0.55) / 0.45));
             if (k > 0) {
-              const fi = Math.min(FACE_N - 1, Math.floor((nx + 1) * 0.5 * FACE_N)) + Math.min(FACE_N - 1, Math.floor((1 - ny) * 0.5 * FACE_N)) * FACE_N;
-              const v = FACE[fi]! / 255;
-              const fm = 0.3 + 0.7 * (FACE[FACE_N * FACE_N + fi]! / 255);
-              const b = (lightTheme ? 1 - v : v) * fm;
+              const sx = (nx * fZoom + fPanX + 1) * 0.5 * (FACE_N - 1);
+              const sy = (1 - (ny * fZoom + fPanY)) * 0.5 * (FACE_N - 1);
+              const v = faceAt(sx, sy, 0);
+              const fm = 0.3 + 0.7 * faceAt(sx, sy, 1);
+              const lightBand = reduced ? 0 : Math.exp(-((nx * 0.8 - ny * 0.6 - sweep) ** 2) / 0.03) * 0.28 * fm;
+              let b = Math.min(1, (lightTheme ? 1 - v : v) * fm + lightBand);
+              /* now and then a character flickers one step, so the portrait never sits frozen */
+              if (!reduced && b > 0.15 && hash(r, c, twinkle) < 0.02) b += hash(c, r, twinkle) < 0.5 ? -0.12 : 0.12;
               const sc = k < 1 ? hash(r, c, tick) : 1;
               if (sc < Math.sin(Math.PI * k) * 0.3) {
                 g = Math.floor(hash(c, r, tick) * RAMP.length);
@@ -499,6 +535,10 @@ export function GlobeBackground() {
           vLat *= k;
         }
         frame = tour.step(dt);
+        faceT += dt;
+        const ps = Math.min(1, dt / 300);
+        ptrSX += (ptrX - ptrSX) * ps;
+        ptrSY += (ptrY - ptrSY) * ps;
         dirty = true;
       } else if (reduced) {
         tour.snap();
@@ -592,6 +632,7 @@ export function GlobeBackground() {
     ro.observe(document.body);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
+    window.addEventListener("pointermove", onPointer, { passive: true });
     const vis = () => (document.hidden ? stop() : start());
     document.addEventListener("visibilitychange", vis);
     layout();
@@ -607,6 +648,7 @@ export function GlobeBackground() {
       globeBus.onJump(null);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("pointermove", onPointer);
       document.removeEventListener("visibilitychange", vis);
       slot?.removeEventListener("pointerdown", down);
       slot?.removeEventListener("pointermove", move);
