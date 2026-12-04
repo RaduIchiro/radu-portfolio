@@ -93,16 +93,21 @@ export interface Copy {
   };
   /** Home screen, drawn as a lock screen */
   hero: {
-    role: string;
-    place: string;
+    /** Small capitals above the name */
+    eyebrow: string;
     lede: string;
     cta: string;
-    widgetTitle: string;
-    widgetSub: string;
-    glanceTitle: string;
+    contact: string;
+    /** Language and work facts under the buttons */
+    specs: { label: string; value: string }[];
     unlock: string;
-    /** Notification that slides down on the lock screen and leads to the Mail app */
-    notice: { app: string; when: string; hint: string };
+    /** Description of the globe for screen readers */
+    globeLabel: string;
+    /** After the current place's time on the globe */
+    now: string;
+    /** Navigation in the top bar */
+    nav: { label: string; href: string; external?: boolean }[];
+    navLabel: string;
   };
   about: {
     title: string;
@@ -206,15 +211,27 @@ export const COPY: Record<Lang, Copy> = {
       lang: { text: "Vous préférez le français ? Le site existe aussi en français.", action: "Lire en français" },
     },
     hero: {
-      role: "Global BBA student",
-      place: "NUCB · Nagoya, Japan",
-      lede: "French & Romanian citizen. Grew up between Bucharest and Paris, now studying business in Japan.",
+      eyebrow: "Global BBA · NUCB · Nagoya, Japan",
+      lede: "French and Romanian. Grew up between Bucharest and Paris, now studying business in Japan.",
       cta: "See my experience",
-      widgetTitle: "Bucharest · Paris · Nagoya",
-      widgetSub: "Local time",
-      glanceTitle: "At a glance",
+      contact: "Get in touch",
+      specs: [
+        { label: "French", value: "Native" },
+        { label: "Romanian", value: "Native" },
+        { label: "English", value: "B2" },
+        { label: "Work", value: "EU authorised" },
+      ],
       unlock: "Scroll to unlock",
-      notice: { app: "Mail", when: "now", hint: "Tap the notification to find my email" },
+      globeLabel: "Globe turning slowly, with Radu's route marked in red: Paris, then Bucharest, then Nagoya, where he lives now.",
+      now: "Now",
+      nav: [
+        { label: "Experience", href: "#experience" },
+        { label: "Skills", href: "#skills" },
+        { label: "Education", href: "#education" },
+        { label: "Contact", href: "#contact" },
+        { label: "Investments", href: "https://radu-investments.vercel.app", external: true },
+      ],
+      navLabel: "Sections",
     },
     about: {
       title: "Three countries, three languages",
@@ -528,15 +545,27 @@ export const COPY: Record<Lang, Copy> = {
       lang: { text: "Prefer English? The site is also in English.", action: "Read in English" },
     },
     hero: {
-      role: "Étudiant en Global BBA",
-      place: "NUCB · Nagoya, Japon",
-      lede: "Nationalités française et roumaine. Grandi entre Bucarest et Paris, j'étudie aujourd'hui le business au Japon.",
+      eyebrow: "Global BBA · NUCB · Nagoya, Japon",
+      lede: "Français et roumain. Grandi entre Bucarest et Paris, j'étudie aujourd'hui le business au Japon.",
       cta: "Voir mon parcours",
-      widgetTitle: "Bucarest · Paris · Nagoya",
-      widgetSub: "Heure locale",
-      glanceTitle: "En bref",
-      unlock: "Faites défiler pour déverrouiller",
-      notice: { app: "Mail", when: "maintenant", hint: "Appuyez sur la notification pour trouver mon e-mail" },
+      contact: "Me contacter",
+      specs: [
+        { label: "Français", value: "Langue maternelle" },
+        { label: "Roumain", value: "Langue maternelle" },
+        { label: "Anglais", value: "B2" },
+        { label: "Travail", value: "Autorisé (UE)" },
+      ],
+      unlock: "Faire défiler",
+      globeLabel: "Globe qui tourne lentement, avec le parcours de Radu en rouge : Paris, puis Bucarest, puis Nagoya, où il vit aujourd'hui.",
+      now: "Maintenant",
+      nav: [
+        { label: "Parcours", href: "#experience" },
+        { label: "Compétences", href: "#skills" },
+        { label: "Études", href: "#education" },
+        { label: "Contact", href: "#contact" },
+        { label: "Investissements", href: "https://radu-investments.vercel.app", external: true },
+      ],
+      navLabel: "Sections",
     },
     about: {
       title: "Trois pays, trois langues",

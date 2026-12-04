@@ -1,29 +1,12 @@
-import { useEffect, useState } from "react";
 import { SETTINGS } from "../content";
 import { usePrefs } from "../hooks/usePrefs";
 import { clickOn, Hint } from "./Hint";
 import { MoonIcon, PauseIcon, PlayIcon, SunIcon } from "./Icons";
 import styles from "./MenuBar.module.css";
 
-/** Time in Nagoya, refreshed every 20 seconds (text only, no animation). */
-function useNagoyaTime(lang: string): string {
-  const fmt = () =>
-    new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tokyo" }).format(
-      new Date(),
-    );
-  const [time, setTime] = useState(fmt);
-  useEffect(() => {
-    setTime(fmt());
-    const id = window.setInterval(() => setTime(fmt()), 20000);
-    return () => window.clearInterval(id);
-  }, [lang]);
-  return time;
-}
-
-/** The thin menu bar of the desktop: monogram, name, pause, language, theme, clock. */
+/** The thin top bar: monogram and name, then the sections, pause, language and theme. */
 export function MenuBar() {
   const { t, lang, theme, paused, toggleLang, toggleTheme, togglePaused } = usePrefs();
-  const time = useNagoyaTime(lang);
   return (
     <header className={styles.bar}>
       <div className={styles.left}>
@@ -33,6 +16,14 @@ export function MenuBar() {
         <span className={styles.app}>{t.appName}</span>
       </div>
       <div className={styles.right}>
+        <nav className={styles.nav} aria-label={t.hero.navLabel}>
+          {t.hero.nav.map((n) => (
+            <a key={n.href} href={n.href} {...(n.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+              {n.label}
+              {n.external && <span aria-hidden="true"> ↗</span>}
+            </a>
+          ))}
+        </nav>
         <span className={styles.slot}>
           <button
             className={styles.tool}
@@ -80,9 +71,6 @@ export function MenuBar() {
           >
             {theme === "dark" ? <SunIcon /> : <MoonIcon />}
           </button>
-        </span>
-        <span className={styles.clock}>
-          <span className={styles.city}>{t.clockCity}</span> <span className="num">{time}</span>
         </span>
       </div>
     </header>

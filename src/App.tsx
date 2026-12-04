@@ -1,6 +1,5 @@
 import { About } from "./components/About";
 import { Contact } from "./components/Contact";
-import { Dock } from "./components/Dock";
 import { Education } from "./components/Education";
 import { Experience } from "./components/Experience";
 import { Hero } from "./components/Hero";
@@ -22,7 +21,6 @@ export function App() {
         <Education />
         <Contact />
       </main>
-      <Dock />
     </PrefsProvider>
   );
 }

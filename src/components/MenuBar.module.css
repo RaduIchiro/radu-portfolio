@@ -69,29 +69,73 @@
   box-shadow: var(--glass-shine);
 }
 
-.clock {
-  color: var(--ink);
-  white-space: nowrap;
+/* sections of the page (the dock used to hold them) */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: 6px;
 }
 
-.city {
+.nav a {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
   color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s, background-color 0.2s;
 }
 
-@media (max-width: 640px) {
-  .app,
-  .city {
+.nav a:hover {
+  color: var(--ink);
+  background: var(--glass-hover);
+}
+
+.nav a:focus-visible {
+  outline: 2px solid var(--accent, #2f6feb);
+  outline-offset: 1px;
+}
+
+/* over the dark home screen the bar's edge is a hairline */
+:root[data-theme="dark"] .bar {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+/* phones: no name, the sections scroll sideways */
+@media (max-width: 760px) {
+  .app {
     display: none;
   }
 
-  .left,
+  .left {
+    flex: none;
+  }
+
   .right {
-    gap: 8px;
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 0;
+    gap: 6px;
   }
-}
 
-@media (max-width: 380px) {
-  .clock {
+  .nav {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-right: 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 14px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 14px), transparent);
+  }
+
+  .nav::-webkit-scrollbar {
     display: none;
+  }
+
+  .nav a {
+    padding: 3px 7px;
+    font-size: 12.5px;
   }
 }
