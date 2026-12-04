@@ -32,7 +32,7 @@ export const POSES: Record<Exclude<PoseId, "home">, { desktop: GlobePose; narrow
     narrow: { x: 0.5, y: 0.5, size: 1.05, opacity: 0.16, grid: 0.2, focus: "overview" },
   },
   skills: {
-    desktop: { x: 0.71, y: 0.5, size: 0.86, opacity: 0.7, grid: 0.5, focus: "overview", face: 1 },
+    desktop: { x: 0.765, y: 0.54, size: 0.8, opacity: 0.72, grid: 0.5, focus: "overview", face: 1 },
     narrow: { x: 0.5, y: 0.46, size: 1.05, opacity: 0.32, grid: 0.5, focus: "overview", face: 1 },
   },
   education: {
