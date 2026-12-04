@@ -102,11 +102,11 @@
 /* the big lock-screen time; tabular digits so it never jumps */
 .time {
   margin: 0;
-  font-family: "Poppins", sans-serif;
+  font-family: var(--sans);
   font-size: clamp(80px, 12vw, 150px);
   font-weight: 600;
   line-height: 0.95;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
   color: color-mix(in srgb, var(--ink) 92%, transparent);
 }

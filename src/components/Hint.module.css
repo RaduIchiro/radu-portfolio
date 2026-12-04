@@ -16,13 +16,18 @@
 }
 
 /* the cursor arrives from lower right, like a colleague moving to the spot */
+/* it glides in blurred by its speed and sharpens as it slows down */
 @keyframes glide {
   from {
     opacity: 0;
+    filter: blur(2.5px);
     transform: translate(90px, 70px);
   }
   15% {
     opacity: 1;
+  }
+  70% {
+    filter: none;
   }
   to {
     opacity: 1;
@@ -79,10 +84,12 @@
 @keyframes pop {
   from {
     opacity: 0;
+    filter: blur(4px);
     transform: translateY(4px) scale(0.96);
   }
   to {
     opacity: 1;
+    filter: none;
     transform: none;
   }
 }
@@ -117,7 +124,7 @@
   border-radius: 999px;
   background: #fff;
   color: #1f4fbf;
-  font: 600 12px "Poppins", sans-serif;
+  font: 600 12px var(--sans);
   cursor: pointer;
 }
 

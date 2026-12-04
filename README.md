@@ -4,7 +4,7 @@
 
 Site portfolio personnel d'une seule page, en anglais et en français. Il reprend la base de mon [portefeuille long terme](https://radu-investments.vercel.app) (mêmes couleurs, polices, verre liquide façon macOS, mode nuit par défaut) mais avec sa propre idée : **chaque section est une application Mac**. L'accueil est un écran de verrouillage, puis viennent Notes, Fichiers, Réglages, Plans et Mail, et le dock en bas de l'écran sert de menu.
 
-**Stack :** React 18 · TypeScript (strict, `noUncheckedIndexedAccess`) · Vite 6 · CSS Modules · polices auto-hébergées (Poppins, IBM Plex Mono). Globe dessiné à la main en canvas, icônes d'apps en SVG, sans bibliothèque.
+**Stack :** React 18 · TypeScript (strict, `noUncheckedIndexedAccess`) · Vite 6 · CSS Modules · police système SF Pro partout (chiffres tabulaires). Globe dessiné à la main en canvas, icônes d'apps en SVG, sans bibliothèque.
 
 ## Fonctionnalités
 

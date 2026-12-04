@@ -1,5 +1,5 @@
 /* "Trader's desktop": a computer desktop (windows, folders, dock, text selection) with paper
-   objects on it (post-its, paper, highlighters). Poppins + IBM Plex Mono for figures.
+   objects on it (post-its, paper, highlighters). SF Pro (Apple's system font) everywhere, with tabular figures for numbers.
    Portfolio variant: "liquid glass" — translucent, blurred panels over a soft wallpaper. */
 :root {
   --bg: #f3f3f1;
@@ -46,7 +46,10 @@
   --glass-shadow: 0 1px 2px rgba(20, 30, 70, 0.06), 0 18px 48px rgba(30, 45, 110, 0.14);
   --menubar-h: 32px;
   --dock-h: 76px;
-  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* SF Pro on Apple devices (the system font), the closest system font elsewhere */
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* figures use SF Pro too, with tabular (fixed-width) digits */
+  --mono: var(--sans);
   color-scheme: light;
 }
 
@@ -123,7 +126,9 @@ body {
   padding-bottom: calc(var(--dock-h) + 24px);
   background: var(--wall-base);
   color: var(--ink);
-  font: 400 16px/1.6 "Poppins", system-ui, sans-serif;
+  font: 400 16px/1.55 var(--sans);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
   overflow-x: clip;
   transition: background-color 0.4s, color 0.4s;
 }
@@ -183,9 +188,10 @@ footer {
   padding: clamp(40px, 6vw, 80px) 0;
 }
 
-/* every figure: monospaced, aligned digits */
+/* every figure: SF Pro with tabular (aligned) digits */
 .num {
   font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
   letter-spacing: 0;

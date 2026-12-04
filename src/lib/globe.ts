@@ -227,7 +227,7 @@ export function createGlobe(onCity: (city: CityIndex | null) => void) {
     });
 
     /* cities, each name on a highlighter stroke */
-    ctx.font = '500 12.5px "Poppins", sans-serif';
+    ctx.font = '500 12.5px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
     ctx.textBaseline = "middle";
     POINTS.forEach((v, i) => {
       project(v, a);

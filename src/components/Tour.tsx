@@ -139,6 +139,10 @@ interface Props {
   running: boolean;
 }
 
+/** How much of a frame's travel becomes blur, and the most blur allowed (px) */
+const BLUR_K = 0.32;
+const BLUR_MAX = 7;
+
 /**
  * The plane of the "Route" widget goes on a tour of the lock screen, helped by a Mac mouse, in a
  * loop. The plane, mouse and labels move with transform and opacity; the trail is an SVG drawing.
@@ -174,6 +178,31 @@ export function Tour({ scope, running }: Props) {
     let angle = -60;
     /* where the mouse right-clicked the plane: the menu opens there */
     let menuAt: Pt | null = null;
+    /* motion blur: where the plane and the mouse were on the previous frame */
+    const planeBlur = plane.querySelector("feGaussianBlur");
+    const mouseBlur = mouse.querySelector("feGaussianBlur");
+    let planeNow: { p: Pt; angle: number; scale: number } | null = null;
+    let mouseNow: Pt | null = null;
+    let planeLast: Pt | null = null;
+    let mouseLast: Pt | null = null;
+    /**
+     * Smears an arrow or the plane along its direction of travel, in proportion to its speed this
+     * frame (an SVG blur, set every frame). The blur is drawn inside the element, which is rotated
+     * and scaled, so the speed is turned into the element's own axes and units first.
+     */
+    const blur = (fe: SVGFEGaussianBlurElement | null, now: Pt | null, before: Pt | null, frames: number, rot: number, unitPx: number) => {
+      if (!fe) return;
+      if (!now || !before) return fe.setAttribute("stdDeviation", "0 0");
+      const vx = (now.x - before.x) / frames;
+      const vy = (now.y - before.y) / frames;
+      /* a jump between two scenes is not a movement */
+      if (Math.hypot(vx, vy) > 90) return fe.setAttribute("stdDeviation", "0 0");
+      const a = (-rot * Math.PI) / 180;
+      const lx = vx * Math.cos(a) - vy * Math.sin(a);
+      const ly = vx * Math.sin(a) + vy * Math.cos(a);
+      const sd = (v: number) => (Math.min(BLUR_MAX, Math.abs(v) * BLUR_K) / unitPx).toFixed(2);
+      fe.setAttribute("stdDeviation", `${sd(lx)} ${sd(ly)}`);
+    };
 
     const box = () => layer.getBoundingClientRect();
     const center = (el: Element | null | undefined): Pt => {
@@ -189,6 +218,12 @@ export function Tour({ scope, running }: Props) {
     };
     const park = (v: string) => map?.setAttribute("data-park", v);
     const place = (el: HTMLElement, p: Pt, opacity: number, extra = "") => {
+      if (el === mouse) mouseNow = p;
+      if (el === plane) {
+        const rot = /rotate\((-?[\d.]+)deg\)/.exec(extra);
+        const sc = /scale\(([\d.]+)\)/.exec(extra);
+        planeNow = { p, angle: rot ? Number(rot[1]) : 0, scale: sc ? Number(sc[1]) : 1 };
+      }
       el.style.opacity = opacity.toFixed(3);
       el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)${extra}`;
     };
@@ -207,6 +242,8 @@ export function Tour({ scope, running }: Props) {
       const e = elapsed.current;
       let mouseOn = false;
       let planeAt: Pt | null = null;
+      planeNow = null;
+      mouseNow = null;
       ripple.style.opacity = "0";
 
       /* --- the plane --- */
@@ -312,6 +349,13 @@ export function Tour({ scope, running }: Props) {
         click(p0, k - 2400);
       }
       if (!mouseOn) mouse.style.opacity = "0";
+      /* motion blur for this frame (the plane's drawing is 20 units for 44 px, the arrow's 24 for 26 px) */
+      const frames = Math.max(1, dt) / (1000 / 60);
+      const pn = planeNow as { p: Pt; angle: number; scale: number } | null;
+      blur(planeBlur, pn?.p ?? null, planeLast, frames, pn?.angle ?? 0, (44 / 20) * (pn?.scale ?? 1));
+      blur(mouseBlur, mouseOn ? mouseNow : null, mouseLast, frames, 0, 26 / 24);
+      planeLast = pn?.p ?? null;
+      mouseLast = mouseOn ? mouseNow : null;
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
@@ -349,7 +393,11 @@ export function Tour({ scope, running }: Props) {
       </svg>
       <div ref={planeRef} className={styles.plane}>
         <svg viewBox="-10 -10 20 20">
-          <path d={PLANE_PATH} />
+          {/* motion blur, set every frame from the plane's speed */}
+          <filter id="tour-plane-blur" x="-100%" y="-100%" width="300%" height="300%">
+            <feGaussianBlur stdDeviation="0 0" />
+          </filter>
+          <path d={PLANE_PATH} filter="url(#tour-plane-blur)" />
         </svg>
       </div>
       <div ref={tipRef} className={styles.tip}>
@@ -367,7 +415,10 @@ export function Tour({ scope, running }: Props) {
       {/* the Mac mouse pointer: black arrow with a white outline */}
       <div ref={mouseRef} className={styles.mouse}>
         <svg viewBox="0 0 24 24">
-          <path d="M5 2.5 V19.5 L9.3 15.4 L12.2 21.8 L15.1 20.5 L12.3 14.3 H18.2 Z" fill="#111" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
+          <filter id="tour-mouse-blur" x="-100%" y="-100%" width="300%" height="300%">
+            <feGaussianBlur stdDeviation="0 0" />
+          </filter>
+          <path filter="url(#tour-mouse-blur)" d="M5 2.5 V19.5 L9.3 15.4 L12.2 21.8 L15.1 20.5 L12.3 14.3 H18.2 Z" fill="#111" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
         </svg>
       </div>
     </div>
