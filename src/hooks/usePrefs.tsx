@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { COPY, SETTINGS, type Copy, type Lang, type Theme } from "../content";
 import { storage } from "../lib/storage";
 
@@ -28,7 +29,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     storage.set("lang", lang);
   }, [lang]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     storage.set("theme", theme);
   }, [theme]);
@@ -39,7 +40,18 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   }, [paused]);
 
   const toggleLang = useCallback(() => setLang((l) => (l === "en" ? "fr" : "en")), []);
-  const toggleTheme = useCallback(() => setTheme((t) => (t === "dark" ? "light" : "dark")), []);
+  /*
+   * The switch is one cross-fade of the whole page (View Transitions: two snapshots, blended on the
+   * GPU), so every colour changes together at 60 fps instead of a hundred separate transitions.
+   */
+  const toggleTheme = useCallback(() => {
+    const flip = () => flushSync(() => setTheme((t) => (t === "dark" ? "light" : "dark")));
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+    if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return flip();
+    const root = document.documentElement;
+    root.dataset.themeSwitch = "";
+    doc.startViewTransition(flip).finished.finally(() => delete root.dataset.themeSwitch);
+  }, []);
   const togglePaused = useCallback(() => setPaused((p) => !p), []);
 
   const value = useMemo<Prefs>(

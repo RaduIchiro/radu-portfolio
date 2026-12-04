@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import land from "../data/land.json";
 import type { GlobePose } from "../data/globePoses";
 import { GLOBE_VIEW, PLACES, ROUTE, type PlaceId } from "../data/places";
@@ -113,6 +113,11 @@ export function GlobeBackground() {
   const times = useClock(lang);
   const phone = useMemo(() => typeof window !== "undefined" && window.innerWidth < 600, []);
   const tour = useGlobeTour(CITY_VECS, ROUTE_IDX, OVERVIEW, phone);
+  /* the theme only recolours the glyphs: the globe keeps turning, nothing restarts */
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
+  const recolourRef = useRef<() => void>(() => {});
+  useLayoutEffect(() => recolourRef.current(), [theme]);
 
   useEffect(() => {
     const layer = layerRef.current;
@@ -142,7 +147,7 @@ export function GlobeBackground() {
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       /* from the theme prop: the page's data-theme may not be set yet when this runs */
-      const dark = theme === "dark";
+      const dark = themeRef.current === "dark";
       const ink = dark ? "#e9f2ee" : "#0f1714";
       const sea = dark ? "#7f8c87" : "#66736e";
       const net = dark ? "#34d399" : "#059669";
@@ -545,6 +550,7 @@ export function GlobeBackground() {
     const vis = () => (document.hidden ? stop() : start());
     document.addEventListener("visibilitychange", vis);
     layout();
+    recolourRef.current = layout;
     start();
 
     return () => {
@@ -562,7 +568,7 @@ export function GlobeBackground() {
       slot?.removeEventListener("pointerup", up);
       slot?.removeEventListener("pointercancel", up);
     };
-  }, [tour, theme]);
+  }, [tour]);
 
   return (
     <>

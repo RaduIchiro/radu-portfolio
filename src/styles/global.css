@@ -399,3 +399,16 @@ html.lenis {
 .lenis.lenis-stopped {
   overflow: hidden;
 }
+
+/* theme switch: one GPU cross-fade of the whole page; the per-element colour transitions stand down */
+:root[data-theme-switch] *,
+:root[data-theme-switch] *::before,
+:root[data-theme-switch] *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
