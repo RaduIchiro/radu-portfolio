@@ -134,7 +134,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 16px;
+  min-height: 44px;
+  margin-top: 6px;
   color: var(--emerald);
   font-size: 14px;
   font-weight: 600;
@@ -154,5 +155,24 @@
 @media (max-width: 1023px) {
   .timeline {
     max-width: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .timeline {
+    gap: 16px;
+    padding-left: 24px;
+  }
+
+  .timeline::before {
+    left: 5px;
+  }
+
+  .node {
+    left: -24px;
+  }
+
+  .card {
+    padding: 18px 18px;
   }
 }

@@ -221,10 +221,11 @@
   .node {
     position: static;
     flex-direction: row;
-    align-items: baseline;
+    align-items: center;
     gap: 6px;
     max-width: none;
-    padding: 8px 12px;
+    min-height: 44px;
+    padding: 8px 14px;
     border-radius: 999px;
     border: 1px solid var(--glass-edge);
     background: var(--glass-inner);
@@ -494,4 +495,20 @@
   .groups > :nth-child(2) .sky {
     aspect-ratio: 1.7;
   }
+}
+
+/* under 1024 px the notes are read on a phone: a little larger */
+@media (max-width: 1023px) {
+  .note {
+    font-size: 12.5px;
+  }
+}
+
+/* an open skill page hides the list behind it */
+.groups {
+  transition: opacity 0.25s;
+}
+
+.stage[data-open] .groups {
+  opacity: 0;
 }

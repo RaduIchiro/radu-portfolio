@@ -288,6 +288,18 @@
   .menuButton {
     display: grid;
   }
+
+  /* bigger touch targets for a finger; the icons keep their size */
+  .tool {
+    min-width: 40px;
+    height: 40px;
+  }
+
+  .mono {
+    min-width: 44px;
+    height: 44px;
+    padding-right: 10px;
+  }
 }
 
 @media (min-width: 834px) {

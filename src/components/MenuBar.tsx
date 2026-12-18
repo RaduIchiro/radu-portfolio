@@ -24,6 +24,7 @@ export function MenuBar() {
 
   useEffect(() => {
     setScrollLocked(open);
+    document.documentElement.toggleAttribute("data-menu-open", open);
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -38,6 +39,7 @@ export function MenuBar() {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
       setScrollLocked(false);
+      document.documentElement.removeAttribute("data-menu-open");
     };
   }, [open]);
 

@@ -110,7 +110,7 @@ export function Skills() {
     const list = groupsRef.current;
     const inner0 = page.querySelector<HTMLElement>("[data-inner]");
     if (list && inner0) {
-      list.style.height = `${Math.max(inner0.offsetHeight + 20, Math.min(list.offsetHeight, 560))}px`;
+      list.style.height = `${Math.max(inner0.offsetHeight + 20, Math.min(list.offsetHeight, window.innerWidth < 600 ? 0 : 560))}px`;
       list.style.overflow = "hidden";
     }
     const top = stageRef.current?.getBoundingClientRect().top ?? 0;

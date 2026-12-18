@@ -181,3 +181,8 @@
     opacity: 1;
   }
 }
+
+/* the phone menu is open: the guide steps aside */
+:root[data-menu-open] .anchor {
+  visibility: hidden;
+}

@@ -83,7 +83,11 @@ export function Contact() {
       </div>
       <footer className={styles.legal}>
         <p>
-          © {new Date().getFullYear()} {fullName} · {c.place}
+          <span>
+            © {new Date().getFullYear()} {fullName}
+          </span>
+          <span className={styles.legalSep}> · </span>
+          <span className={styles.legalPlace}>{c.place}</span>
         </p>
       </footer>
     </>
